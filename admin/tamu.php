@@ -130,7 +130,7 @@ try {
             $ajax = !empty($_POST['ajax']);
             $s = db()->prepare('SELECT * FROM tamu WHERE id=?'); $s->execute([$id]); $t = $s->fetch();
             if (!$t || $t['wa'] === '') { if ($ajax) json_out(['ok' => false, 'info' => 'tidak punya nomor WhatsApp']); flash('Tamu ini belum punya nomor WhatsApp.'); redirect($back); }
-            if ($ajax && $t['dikirim']) json_out(['ok' => true, 'info' => 'sudah terkirim sebelumnya', 'skip' => true]);
+            if ($ajax && $t['dikirim'] && empty($_POST['ulang'])) json_out(['ok' => true, 'info' => 'sudah terkirim sebelumnya', 'skip' => true]);
             // pengaman server: minimal 1 detik antar kiriman, walau halaman diakali
             $wait = 1.0 - (microtime(true) - (float)($_SESSION['last_send'] ?? 0));
             if ($wait > 0) usleep((int)($wait * 1e6));
@@ -144,6 +144,27 @@ try {
         redirect($back);
     }
 
+    $where = []; $args = [];
+    if ($g !== '') { $where[] = 'grup = ?'; $args[] = $g; }
+    if ($f === 'belum') $where[] = "dikirim = 0 AND kirim_info = ''";
+    if ($f === 'kirim') $where[] = 'dikirim = 1';
+    if ($f === 'gagal') $where[] = "dikirim = 0 AND kirim_info <> ''";
+    if ($act === 'pending' && isset($_GET['ids'])) { // tamu yang dicentang (boleh yang sudah terkirim: kirim ulang)
+        $ids = array_slice(array_values(array_unique(array_filter(array_map('intval', explode(',', (string)$_GET['ids']))))), 0, 5000);
+        $data = [];
+        foreach (array_chunk($ids, 500) as $c) {
+            $s = db()->prepare("SELECT id, nama, wa, dikirim FROM tamu WHERE wa <> '' AND id IN (" . implode(',', array_fill(0, count($c), '?')) . ')');
+            $s->execute($c);
+            foreach ($s as $r) $data[(int)$r['id']] = ['id' => (int)$r['id'], 'nama' => $r['nama'], 'wa' => $r['wa'], 'dikirim' => (bool)$r['dikirim']];
+        }
+        $urut = array_filter(array_map(fn($i) => $data[$i] ?? null, $ids));
+        json_out(['ok' => true, 'data' => array_values($urut)]);
+    }
+    if ($act === 'ids') { // semua tamu bernomor WA di filter aktif, untuk "pilih semua"
+        $s = db()->prepare("SELECT id, nama, wa, dikirim FROM tamu WHERE wa <> ''" . ($where ? ' AND ' . implode(' AND ', $where) : '') . ' ORDER BY created_at DESC, id DESC');
+        $s->execute($args);
+        json_out(['ok' => true, 'data' => array_map(fn($r) => ['id' => (int)$r['id'], 'nama' => $r['nama'], 'wa' => $r['wa'], 'dikirim' => (bool)$r['dikirim']], $s->fetchAll())]);
+    }
     if ($act === 'pending') { // daftar tamu bernomor WA yang belum dikirimi, untuk kirim bertahap dari browser
         $s = db()->prepare("SELECT id, nama, wa FROM tamu WHERE wa <> '' AND dikirim = 0" . ($g !== '' ? ' AND grup = ?' : '') . ' ORDER BY id');
         $s->execute($g !== '' ? [$g] : []);
@@ -166,11 +187,6 @@ try {
         exit;
     }
 
-    $where = []; $args = [];
-    if ($g !== '') { $where[] = 'grup = ?'; $args[] = $g; }
-    if ($f === 'belum') $where[] = "dikirim = 0 AND kirim_info = ''";
-    if ($f === 'kirim') $where[] = 'dikirim = 1';
-    if ($f === 'gagal') $where[] = "dikirim = 0 AND kirim_info <> ''";
     $wsql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
     $sc = db()->prepare('SELECT COUNT(*) FROM tamu' . $wsql); $sc->execute($args);
     $nRows = (int)$sc->fetchColumn();
@@ -296,15 +312,25 @@ page_start('Daftar Tamu', 'tamu.php');
   <?php if (!$rows): ?>
     <div class="empty"><b><?= $sum['total'] ? 'Tidak ada tamu di filter ini.' : 'Belum ada tamu.' ?></b><span><?= $sum['total'] ? 'Ganti filter di atas.' : 'Impor file CSV/XLSX atau tambahkan manual di atas.' ?></span></div>
   <?php else: ?>
+  <?php if ($fonnteOn): ?>
+  <div class="pilih-bar" id="pilihBar" hidden>
+    <span><b id="pilihN">0</b> tamu dipilih</span>
+    <button type="button" class="link" id="pilihSemua" data-total="<?= (int)$nRows ?>">Pilih semua tamu bernomor WA di filter ini</button>
+    <span class="sp"></span>
+    <button type="button" class="sm" id="pilihBatal">Batal pilih</button>
+    <button type="button" class="sm primary" id="pilihKirim">Kirim ke yang dipilih</button>
+  </div>
+  <?php endif; ?>
   <div class="tbl"><table>
-    <thead><tr><th>Nama</th><th>WhatsApp</th><th>Status</th><th class="r">Aksi</th></tr></thead>
+    <thead><tr><?php if ($fonnteOn): ?><th class="cek"><input type="checkbox" id="cekHal" aria-label="Pilih semua tamu di halaman ini"></th><?php endif; ?><th>Nama</th><th>WhatsApp</th><th>Status</th><th class="r">Aksi</th></tr></thead>
     <tbody>
     <?php foreach ($rows as $t): $link = link_tamu($t); $gagal = !$t['dikirim'] && $t['kirim_info'] !== ''; ?>
       <tr data-id="<?= (int)$t['id'] ?>">
+        <?php if ($fonnteOn): ?><td class="cek"><?php if ($t['wa'] !== ''): ?><input type="checkbox" class="cek-t" value="<?= (int)$t['id'] ?>" data-nama="<?= h($t['nama']) ?>" data-wa="<?= h($t['wa']) ?>" data-dikirim="<?= (int)$t['dikirim'] ?>" aria-label="Pilih <?= h($t['nama']) ?>"><?php else: ?><input type="checkbox" disabled title="Tidak ada nomor WA"><?php endif; ?></td><?php endif; ?>
         <td><b><?= h($t['nama']) ?></b><?php if ($t['grup'] !== ''): ?><div class="sub"><?= h($t['grup']) ?></div><?php endif; ?></td>
         <td class="num"><?= $t['wa'] !== '' ? '+' . h($t['wa']) : '<span class="muted">—</span>' ?></td>
-        <td>
-          <?php if ($t['dikirim']): ?><span class="pill ok">Terkirim</span><div class="sub"><?= h($t['kirim_via'] === 'fonnte' ? 'Fonnte' : 'Manual') ?> · <?= h(date('d/m H:i', strtotime((string)$t['kirim_at']))) ?></div>
+        <td class="st">
+          <?php if ($t['dikirim']): ?><span class="pill ok">Terkirim</span><div class="sub"><?= h($t['kirim_via'] === 'fonnte' ? 'Fonnte' : 'Manual') ?><?= $t['kirim_at'] ? ' · ' . h(date('d/m H:i', strtotime((string)$t['kirim_at']))) : '' ?></div>
           <?php elseif ($gagal): ?><span class="pill bad">Gagal</span><div class="sub" title="<?= h($t['kirim_info']) ?>"><?= h(mb_strimwidth($t['kirim_info'], 0, 40, '…')) ?></div>
           <?php else: ?><span class="pill">Belum</span><?php endif; ?>
         </td>
