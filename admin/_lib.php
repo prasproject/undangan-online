@@ -4,6 +4,12 @@ declare(strict_types=1);
 require __DIR__ . '/../api/db.php';
 
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Strict', 'secure' => !empty($_SERVER['HTTPS'])]);
+// /admin tanpa garis miring akhir membuat admin.css & link relatif salah alamat: arahkan ke /admin/
+$__p = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '';
+if ($__p !== '' && !str_ends_with($__p, '/') && !str_ends_with($__p, '.php')) {
+    $__q = parse_url($_SERVER['REQUEST_URI'], PHP_URL_QUERY);
+    header('Location: ' . $__p . '/' . ($__q ? '?' . $__q : ''), true, 301); exit;
+}
 session_start();
 header('X-Frame-Options: DENY');
 header('Referrer-Policy: same-origin');
