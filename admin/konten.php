@@ -1,0 +1,171 @@
+<?php
+/** Admin · ubah isi undangan: rekening & hadiah, mempelai, acara, kisah, sosial media */
+declare(strict_types=1);
+require __DIR__ . '/_lib.php';
+require_admin();
+
+/*
+ * Skema tiap halaman. Satu halaman bisa berisi beberapa bagian (kunci di tabel pengaturan).
+ * Jenis kolom: text, textarea, datetime, rows (daftar baris berkolom), lines (daftar satu kolom), foto (unggah gambar).
+ */
+const SKEMA = [
+    'rekening' => ['Rekening & Hadiah', [
+        ['rekening', 'Rekening amplop digital', [
+            ['', 'Rekening', 'rows', 'cols' => [['bank', 'Bank / e-wallet', 30], ['no', 'Nomor rekening', 30], ['an', 'Atas nama', 60]], 'min' => 3],
+        ]],
+        ['hadiah', 'Teks & alamat kirim hadiah', [
+            ['pengantar', 'Kalimat pengantar', 'textarea', 400],
+            ['alamat', 'Alamat kirim hadiah (kosongkan bila tidak ditampilkan)', 'textarea', 300],
+        ]],
+    ]],
+    'mempelai' => ['Mempelai', [
+        ['mempelai', 'Data mempelai', [
+            ['wanita', 'Nama lengkap mempelai wanita', 'text', 80], ['wanitaP', 'Nama panggilan wanita', 'text', 30],
+            ['ortuWanita.0', 'Ayah mempelai wanita', 'text', 80], ['ortuWanita.1', 'Ibu mempelai wanita', 'text', 80],
+            ['pria', 'Nama lengkap mempelai pria', 'text', 80], ['priaP', 'Nama panggilan pria', 'text', 30],
+            ['ortuPria.0', 'Ayah mempelai pria', 'text', 80], ['ortuPria.1', 'Ibu mempelai pria', 'text', 80],
+        ]],
+        ['ayat', 'Ayat / kutipan', [
+            ['t', 'Isi ayat', 'textarea', 300], ['r', 'Sumber (mis. Pengkhotbah 3:11)', 'text', 60],
+        ]],
+    ]],
+    'acara' => ['Acara', [
+        ['acara', 'Jadwal acara', [
+            ['countdown', 'Waktu hitung mundur (WIB)', 'datetime', 16],
+            ['pemberkatan.tgl', 'Pemberkatan · hari & tanggal', 'text', 60], ['pemberkatan.jam', 'Pemberkatan · jam', 'text', 40],
+            ['pemberkatan.tempat', 'Pemberkatan · tempat', 'text', 120], ['pemberkatan.q', 'Pemberkatan · kata kunci Google Maps', 'text', 160],
+            ['resepsi.tgl', 'Resepsi · hari & tanggal', 'text', 60], ['resepsi.jam', 'Resepsi · jam', 'text', 40],
+            ['resepsi.tempat', 'Resepsi · tempat', 'text', 120], ['resepsi.q', 'Resepsi · kata kunci Google Maps', 'text', 160],
+        ]],
+    ]],
+    'kisah' => ['Kisah', [
+        ['kisah', 'Kisah pasangan', [
+            ['judul', 'Judul', 'text', 80],
+            ['isi', 'Isi cerita (setiap baris baru = paragraf baru)', 'textarea', 8000, 'rows' => 18],
+        ]],
+    ]],
+    'sosmed' => ['Sosial Media', [
+        ['sosmed', 'Instagram mempelai (tampil dengan foto profil)', [
+            ['akun.0.user', 'Mempelai wanita · username (tanpa @)', 'text', 30], ['akun.0.nama', 'Mempelai wanita · nama', 'text', 80],
+            ['akun.0.peran', 'Mempelai wanita · keterangan (mis. Tata · Artist)', 'text', 60], ['akun.0.foto', 'Mempelai wanita · foto profil', 'foto'],
+            ['akun.1.user', 'Mempelai pria · username (tanpa @)', 'text', 30], ['akun.1.nama', 'Mempelai pria · nama', 'text', 80],
+            ['akun.1.peran', 'Mempelai pria · keterangan', 'text', 60], ['akun.1.foto', 'Mempelai pria · foto profil', 'foto'],
+            ['ig', 'Akun lain (opsional, satu per baris, tanpa @)', 'lines', 30],
+        ]],
+    ]],
+    'foto' => ['Foto Tampilan', [
+        ['foto', 'Foto mempelai & banner tiap tempat', [
+            ['wajahWanita', 'Foto mempelai wanita (halaman Pasangan)', 'foto'], ['wajahPria', 'Foto mempelai pria (halaman Pasangan)', 'foto'],
+            ['hero.pasangan', 'Banner · Pasangan', 'foto'], ['hero.acara', 'Banner · Acara', 'foto'],
+            ['hero.rsvp', 'Banner · Ucapan & RSVP', 'foto'], ['hero.hadiah', 'Banner · Hadiah', 'foto'],
+            ['hero.kisah', 'Banner · Kisah', 'foto'], ['hero.sosmed', 'Banner · Social Media', 'foto'],
+            ['hero.gallery', 'Banner · Gallery', 'foto'], ['kisah', 'Foto penutup Kisah', 'foto'],
+        ]],
+    ]],
+];
+
+function aget(array $a, string $path) { foreach (explode('.', $path) as $p) { if (!is_array($a) || !array_key_exists($p, $a)) return null; $a = $a[$p]; } return $a; }
+function aset(array &$a, string $path, $v): void { $r = &$a; foreach (explode('.', $path) as $p) { if (!is_array($r)) $r = []; if (!array_key_exists($p, $r)) $r[$p] = null; $r = &$r[$p]; } $r = $v; }
+function fname(string $key, string $path): string { $n = 'f[' . $key . ']'; if ($path !== '') foreach (explode('.', $path) as $p) $n .= '[' . $p . ']'; return $n; }
+function ig_clean(string $s): string { $s = preg_replace('~^(https?://)?(www\.)?instagram\.com/~i', '', trim($s)); return substr(preg_replace('/[^A-Za-z0-9._]/', '', ltrim($s, '@')), 0, 30); }
+
+$bag = (string)($_GET['bag'] ?? 'rekening');
+if (!isset(SKEMA[$bag])) $bag = 'rekening';
+[$judul, $bagian] = SKEMA[$bag];
+
+try {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (empty($_POST) && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) { flash('Foto terlalu besar untuk server.'); redirect('konten.php?bag=' . $bag); }
+        check_csrf();
+        $in = $_POST['f'] ?? [];
+        if (($_POST['act'] ?? '') === 'reset') {
+            foreach ($bagian as [$key]) db()->prepare('DELETE FROM pengaturan WHERE k=?')->execute([$key]);
+            flash('Isi "' . $judul . '" dikembalikan ke bawaan.');
+            redirect('konten.php?bag=' . $bag);
+        }
+        foreach ($bagian as [$key, , $fields]) {
+            $old = konten_get($key);
+            $val = is_array($old) ? $old : [];
+            foreach ($fields as $f) {
+                [$path, , $type] = $f;
+                $raw = $path === '' ? ($in[$key] ?? []) : aget((array)($in[$key] ?? []), $path);
+                if ($type === 'rows') {
+                    $rows = [];
+                    foreach ((array)$raw as $r) {
+                        $row = [];
+                        foreach ($f['cols'] as [$c, , $max]) $row[$c] = s1($r[$c] ?? '', $max);
+                        if ($key === 'rekening') $row['no'] = preg_replace('/[^0-9A-Za-z\-]/', '', $row['no']);
+                        if (implode('', $row) !== '') $rows[] = $row;
+                    }
+                    $v = $rows;
+                } elseif ($type === 'lines') {
+                    $v = array_values(array_unique(array_filter(array_map('ig_clean', preg_split('/\R/', (string)$raw)))));
+                } elseif ($type === 'textarea') {
+                    $v = mb_substr(trim(str_replace("\r\n", "\n", (string)$raw)), 0, $f[3]);
+                    $v = preg_replace("/\n{2,}/", "\n", $v);
+                } elseif ($type === 'foto') {
+                    $v = (string)aget($val, $path);
+                    $up = $_FILES['up'] ?? null; $fk = $key . '|' . $path;
+                    if ($up && ($up['error'][$fk] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
+                        if ($up['size'][$fk] > MAX_BYTES) throw new RuntimeException('Foto lebih dari 30 MB.');
+                        $v = 'uploads/' . simpan_foto($up['tmp_name'][$fk]);
+                    }
+                } elseif ($type === 'datetime') {
+                    $v = preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', (string)$raw) ? (string)$raw : (string)aget($val, $path);
+                } else {
+                    $v = s1($raw, $f[3]);
+                    if (str_ends_with($path, '.user')) $v = ig_clean($v);
+                }
+                if ($path === '') $val = $v; else aset($val, $path, $v);
+            }
+            konten_set($key, $val);
+        }
+        flash('Isi "' . $judul . '" tersimpan dan langsung tampil di undangan.');
+        redirect('konten.php?bag=' . $bag);
+    }
+    $isi = konten_all();
+} catch (Throwable $e) { db_fail($e); }
+
+page_start($judul, 'konten.php?bag=' . $bag);
+?>
+<form method="post" class="stack" enctype="multipart/form-data">
+  <?= csrf_field() ?>
+  <?php foreach ($bagian as [$key, $label, $fields]): $val = $isi[$key] ?? []; ?>
+  <section class="panel">
+    <h2><?= h($label) ?></h2>
+    <div class="grid2">
+    <?php foreach ($fields as $f): [$path, $lab, $type] = $f; $cur = $path === '' ? $val : aget((array)$val, $path); $name = fname($key, $path); ?>
+      <?php if ($type === 'rows'): $rows = array_values((array)$cur); $n = max(count($rows) + 1, $f['min'] ?? 1); ?>
+        <div class="full rows" data-rows>
+          <?php for ($i = 0; $i < $n; $i++): $r = $rows[$i] ?? []; ?>
+          <div class="rowline">
+            <?php foreach ($f['cols'] as [$c, $cl, $max]): ?>
+              <label><?= h($cl) ?><input name="<?= h($name . '[' . $i . '][' . $c . ']') ?>" maxlength="<?= (int)$max ?>" value="<?= h($r[$c] ?? '') ?>"></label>
+            <?php endforeach; ?>
+            <button type="button" class="danger-t sm" data-clear>Kosongkan</button>
+          </div>
+          <?php endfor; ?>
+          <p class="muted small">Baris yang dikosongkan akan dihapus saat disimpan. Perlu lebih banyak baris? Simpan dulu, baris kosong baru akan muncul.</p>
+        </div>
+      <?php elseif ($type === 'lines'): ?>
+        <label class="full"><?= h($lab) ?><textarea name="<?= h($name) ?>" rows="4"><?= h(implode("\n", (array)$cur)) ?></textarea></label>
+      <?php elseif ($type === 'textarea'): ?>
+        <label class="full"><?= h($lab) ?><textarea name="<?= h($name) ?>" rows="<?= (int)($f['rows'] ?? 3) ?>" maxlength="<?= (int)$f[3] ?>"><?= h($cur) ?></textarea></label>
+      <?php elseif ($type === 'foto'): ?>
+        <div class="foto-f"><span class="lbl"><?= h($lab) ?></span>
+          <?php if ($cur): ?><img src="../<?= h($cur) ?>" alt="" loading="lazy"><?php endif; ?>
+          <input type="file" name="up[<?= h($key . '|' . $path) ?>]" accept="image/jpeg,image/png,image/webp"><small class="muted">Kosongkan bila tidak diganti.</small></div>
+      <?php elseif ($type === 'datetime'): ?>
+        <label><?= h($lab) ?><input type="datetime-local" name="<?= h($name) ?>" value="<?= h($cur) ?>"></label>
+      <?php else: ?>
+        <label><?= h($lab) ?><input name="<?= h($name) ?>" maxlength="<?= (int)$f[3] ?>" value="<?= h($cur) ?>"></label>
+      <?php endif; ?>
+    <?php endforeach; ?>
+    </div>
+  </section>
+  <?php endforeach; ?>
+  <div class="row"><button class="primary">Simpan</button>
+    <button class="ghost" name="act" value="reset" formnovalidate data-confirm-btn="Kembalikan isi &quot;<?= h($judul) ?>&quot; ke bawaan? Perubahan yang tersimpan akan hilang.">Kembalikan ke bawaan</button></div>
+</form>
+<script src="admin.js"></script>
+<?php page_end();

@@ -1,0 +1,4 @@
+# File pendukung: tidak boleh dibuka langsung dari browser (hanya ucapan.php & konten.php)
+<FilesMatch "^(config|config\.sample|db|konten_default|fonnte)\.php$">
+  Require all denied
+</FilesMatch>

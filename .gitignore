@@ -1,0 +1,6 @@
+# rahasia: salin api/config.sample.php -> api/config.php di server
+api/config.php
+# arsip foto asli fotografer (tidak perlu di server; isinya sudah ada di uploads/)
+foto-asli/
+.DS_Store
+*.log
