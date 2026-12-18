@@ -163,3 +163,36 @@ fieldset.grp .grid2:has(> .foto-f.kartu){grid-template-columns:repeat(auto-fill,
 form.row.grow{flex-wrap:nowrap}form.row.grow input{flex:1;min-width:0}
 fieldset.grp:has(input[type=datetime-local]){grid-column:1/-1}
 fieldset.grp:has(input[type=datetime-local]),fieldset.grp:has(.foto-f.kartu){grid-column:1/-1!important}fieldset.grp:has(input[type=datetime-local]) .grid2{grid-template-columns:minmax(0,360px)}
+
+/* ---------- hiasan: monogram, foto pasangan, halaman login ---------- */
+.mono{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;align-self:center;
+  font:400 30px/1 "Great Vibes",cursive;color:#e9cd85;background:radial-gradient(circle at 35% 30%,#2b4a80,var(--navy) 70%);box-shadow:0 0 0 2px #fff,0 0 0 3.5px #d6b46a}
+.mono i{font-style:normal;font-size:.62em;margin:0 1px;color:#f6e7c1}
+.mono.sm{width:38px;height:38px;font-size:19px;flex:none;box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px #d6b46a}
+.hd-l{display:flex;align-items:center;gap:12px}
+nav .pasangan{display:none}
+@media (min-width:960px){
+  nav .pasangan{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:6px 8px 16px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+  .pasangan .pp{display:flex;margin-bottom:8px}
+  .pasangan .pp img{width:62px;height:62px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 0 0 1.5px #d6b46a,0 6px 14px -8px #0006}
+  .pasangan .pp img+img{margin-left:-14px}
+  .pasangan b{font:600 17px "Cormorant SC",Georgia,serif;color:var(--navy);letter-spacing:.02em}
+  .pasangan span{font-size:12px;color:var(--muted)}
+  .pasangan em{font-style:normal;font-size:11.5px;font-weight:650;color:var(--gold);background:#faf3e3;border:1px solid #ecdcb5;border-radius:99px;padding:2px 9px;margin-top:4px}
+}
+/* login: foto pasangan di kiri, kartu di kanan */
+body.login{padding:0;gap:0;align-items:stretch;background:var(--bg)}
+body.login .lg-foto{flex:1.15;position:relative;background-size:cover;background-position:center 35%;min-height:100vh}
+body.login .lg-foto::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 40%,#1d3461d9)}
+.lg-cap{position:absolute;left:0;right:0;bottom:44px;z-index:1;text-align:center;color:#fff;display:flex;flex-direction:column;gap:4px}
+.lg-k{font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:#f0dca6}
+.lg-n{font:400 clamp(40px,5vw,60px)/1.1 "Great Vibes",cursive;text-shadow:0 2px 14px #0006}
+.lg-d{font:600 15px "Cormorant SC",serif;letter-spacing:.22em}
+body.login .card{align-self:center;margin:24px clamp(20px,5vw,72px);box-shadow:0 20px 50px -28px #1d346166;border-color:#e8e1d0}
+.lg-h{text-align:center}.lg-h h1{font-size:19px}.lg-h p{margin:2px 0 0;font-size:13px}
+@media (max-width:760px){
+  body.login{flex-direction:column}
+  body.login .lg-foto{flex:none;min-height:0;height:42vh}
+  .lg-cap{bottom:22px}.lg-n{font-size:40px}
+  body.login .card{margin:-40px 16px 24px;position:relative;z-index:2;max-width:none;width:auto}
+}

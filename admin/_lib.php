@@ -24,6 +24,30 @@ const MENU = [
     'galeri.php'   => 'Galeri',
 ];
 
+/** Data hiasan admin: nama panggilan, foto wajah, foto sampul, tanggal (gagal DB -> bawaan). */
+function brand(): array
+{
+    static $b = null; if ($b !== null) return $b;
+    $b = ['w' => 'Tata', 'p' => 'Amos', 'fw' => 'assets/foto/wajah-tata.jpg', 'fp' => 'assets/foto/wajah-amos.jpg', 'cover' => 'assets/foto/hero-pasangan.jpg', 'tgl' => '2027-01-24T10:00'];
+    try {
+        $k = konten_all();
+        $b['w'] = $k['mempelai']['wanitaP'] ?? $b['w']; $b['p'] = $k['mempelai']['priaP'] ?? $b['p'];
+        $b['fw'] = $k['foto']['wajahWanita'] ?? $b['fw']; $b['fp'] = $k['foto']['wajahPria'] ?? $b['fp'];
+        $b['tgl'] = $k['acara']['countdown'] ?? $b['tgl'];
+        $f = db()->query('SELECT file FROM galeri WHERE sampul = 1 ORDER BY urut, id LIMIT 1')->fetchColumn();
+        if ($f && is_file(UPLOAD_DIR . '/thumb/' . $f)) $b['cover'] = 'uploads/thumb/' . $f;
+    } catch (Throwable $e) { /* tetap pakai bawaan */ }
+    return $b;
+}
+function brand_tgl(): array
+{
+    $t = strtotime(brand()['tgl']); if (!$t) return ['', ''];
+    $bln = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    $hari = (int)ceil(($t - time()) / 86400);
+    return [date('j', $t) . ' ' . $bln[(int)date('n', $t)] . ' ' . date('Y', $t), $hari > 0 ? "$hari hari lagi" : ($hari === 0 ? 'Hari ini!' : 'Sudah berlangsung')];
+}
+const FONT_HIAS = '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+SC:wght@600&display=swap">';
+
 function h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 function csrf(): string { return $_SESSION['csrf'] ??= bin2hex(random_bytes(16)); }
 function csrf_field(): string { return '<input type="hidden" name="csrf" value="' . h(csrf()) . '">'; }
@@ -95,9 +119,15 @@ function require_admin(): void
     if (!empty($_SESSION['admin'])) return;
 
     $fl = $_SESSION['flash'] ?? ''; unset($_SESSION['flash']); ?>
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin · Tata & Amos</title><link rel="stylesheet" href="admin.css"></head>
-<body class="login"><form method="post" class="card">
-  <h1>Admin Undangan</h1><p class="muted">Tata &amp; Amos</p>
+<?php $b = brand(); [$tgl, $sisa] = brand_tgl(); ?>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin · <?= h($b['w'] . ' & ' . $b['p']) ?></title><?= FONT_HIAS ?><link rel="stylesheet" href="admin.css"></head>
+<body class="login">
+<aside class="lg-foto" style="background-image:url('../<?= h($b['cover']) ?>')">
+  <div class="lg-cap"><span class="lg-k">The Wedding of</span><b class="lg-n"><?= h($b['w']) ?> &amp; <?= h($b['p']) ?></b><span class="lg-d"><?= h($tgl) ?></span></div>
+</aside>
+<form method="post" class="card">
+  <div class="mono" aria-hidden="true"><?= h(mb_substr($b['w'], 0, 1)) ?><i>&amp;</i><?= h(mb_substr($b['p'], 0, 1)) ?></div>
+  <div class="lg-h"><h1>Admin Undangan</h1><p class="muted"><?= h($b['w'] . ' & ' . $b['p']) ?> · <?= h($sisa) ?></p></div>
   <?php if ($default): ?><p class="err">Login dinonaktifkan: ganti <code>admin_password</code> di <code>api/config.php</code> dulu.</p><?php endif; ?>
   <?php if ($fl): ?><p class="err"><?= h($fl) ?></p><?php endif; ?>
   <input type="hidden" name="act" value="login"><?= csrf_field() ?>
@@ -110,12 +140,14 @@ function require_admin(): void
 function page_start(string $title, string $active): void
 {
     $fl = $_SESSION['flash'] ?? ''; unset($_SESSION['flash']); ?>
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><?= h($title) ?> · Admin Tata & Amos</title><link rel="stylesheet" href="admin.css"></head>
+<?php $b = brand(); [$tgl, $sisa] = brand_tgl(); ?>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><?= h($title) ?> · Admin <?= h($b['w'] . ' & ' . $b['p']) ?></title><?= FONT_HIAS ?><link rel="stylesheet" href="admin.css"></head>
 <body>
-<header><div><h1><?= h($title) ?></h1><span class="muted">Tata &amp; Amos · Admin undangan</span></div>
+<header><div class="hd-l"><span class="mono sm" aria-hidden="true"><?= h(mb_substr($b['w'], 0, 1)) ?><i>&amp;</i><?= h(mb_substr($b['p'], 0, 1)) ?></span><div><h1><?= h($title) ?></h1><span class="muted"><?= h($b['w'] . ' & ' . $b['p']) ?> · Admin undangan</span></div></div>
   <div class="row"><a class="btn ghost" href="../" target="_blank" rel="noopener">Lihat undangan ↗</a>
   <form method="post"><input type="hidden" name="act" value="logout"><?= csrf_field() ?><button class="ghost">Keluar</button></form></div></header>
-<nav><?php foreach (MENU as $href => $label): ?><a href="<?= h($href) ?>" class="<?= $href === $active ? 'on' : '' ?>"><?= h($label) ?></a><?php endforeach; ?></nav>
+<nav><div class="pasangan"><div class="pp"><img src="../<?= h($b['fw']) ?>" alt=""><img src="../<?= h($b['fp']) ?>" alt=""></div>
+  <b><?= h($b['w']) ?> &amp; <?= h($b['p']) ?></b><span><?= h($tgl) ?></span><em><?= h($sisa) ?></em></div><?php foreach (MENU as $href => $label): ?><a href="<?= h($href) ?>" class="<?= $href === $active ? 'on' : '' ?>"><?= h($label) ?></a><?php endforeach; ?></nav>
 <main>
 <?php if ($fl): ?><p class="ok"><?= h($fl) ?></p><?php endif;
 }
