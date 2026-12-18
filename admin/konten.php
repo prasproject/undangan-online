@@ -46,10 +46,10 @@ const SKEMA = [
     ]],
     'sosmed' => ['Sosial Media', [
         ['sosmed', 'Instagram mempelai (tampil dengan foto profil)', [
-            ['akun.0.user', 'Mempelai wanita · username (tanpa @)', 'text', 30], ['akun.0.nama', 'Mempelai wanita · nama', 'text', 80],
-            ['akun.0.peran', 'Mempelai wanita · keterangan (mis. Tata · Artist)', 'text', 60], ['akun.0.foto', 'Mempelai wanita · foto profil', 'foto'],
-            ['akun.1.user', 'Mempelai pria · username (tanpa @)', 'text', 30], ['akun.1.nama', 'Mempelai pria · nama', 'text', 80],
-            ['akun.1.peran', 'Mempelai pria · keterangan', 'text', 60], ['akun.1.foto', 'Mempelai pria · foto profil', 'foto'],
+            ['akun.0.user', 'Mempelai wanita · Username Instagram (tanpa @)', 'text', 30], ['akun.0.nama', 'Mempelai wanita · Nama tampil', 'text', 80],
+            ['akun.0.peran', 'Mempelai wanita · Keterangan (mis. Tata, Artist)', 'text', 60], ['akun.0.foto', 'Mempelai wanita · Foto profil', 'foto'],
+            ['akun.1.user', 'Mempelai pria · Username Instagram (tanpa @)', 'text', 30], ['akun.1.nama', 'Mempelai pria · Nama tampil', 'text', 80],
+            ['akun.1.peran', 'Mempelai pria · Keterangan (mis. Amos, Entrepreneur)', 'text', 60], ['akun.1.foto', 'Mempelai pria · Foto profil', 'foto'],
             ['ig', 'Akun lain (opsional, satu per baris, tanpa @)', 'lines', 30],
         ]],
     ]],
@@ -133,8 +133,12 @@ page_start($judul, 'konten.php?bag=' . $bag);
   <?php foreach ($bagian as [$key, $label, $fields]): $val = $isi[$key] ?? []; ?>
   <section class="panel">
     <h2><?= h($label) ?></h2>
+    <?php $grpNow = null; ?>
     <div class="grid2">
-    <?php foreach ($fields as $f): [$path, $lab, $type] = $f; $cur = $path === '' ? $val : aget((array)$val, $path); $name = fname($key, $path); ?>
+    <?php foreach ($fields as $f): [$path, $lab, $type] = $f; $cur = $path === '' ? $val : aget((array)$val, $path); $name = fname($key, $path);
+      // label "Grup · Isian" dikelompokkan dalam satu kotak
+      [$grp, $lab] = str_contains($lab, ' · ') ? explode(' · ', $lab, 2) : [null, $lab];
+      if ($grp !== $grpNow) { if ($grpNow !== null) echo '</div></fieldset>'; if ($grp !== null) echo '<fieldset class="grp full"><legend>' . h($grp) . '</legend><div class="grid2">'; $grpNow = $grp; } ?>
       <?php if ($type === 'rows'): $rows = array_values((array)$cur); $n = max(count($rows) + 1, $f['min'] ?? 1); ?>
         <div class="full rows" data-rows>
           <?php for ($i = 0; $i < $n; $i++): $r = $rows[$i] ?? []; ?>
@@ -152,15 +156,15 @@ page_start($judul, 'konten.php?bag=' . $bag);
       <?php elseif ($type === 'textarea'): ?>
         <label class="full"><?= h($lab) ?><textarea name="<?= h($name) ?>" rows="<?= (int)($f['rows'] ?? 3) ?>" maxlength="<?= (int)$f[3] ?>"><?= h($cur) ?></textarea></label>
       <?php elseif ($type === 'foto'): ?>
-        <div class="foto-f"><span class="lbl"><?= h($lab) ?></span>
-          <?php if ($cur): ?><img src="../<?= h($cur) ?>" alt="" loading="lazy"><?php endif; ?>
-          <input type="file" name="up[<?= h($key . '|' . $path) ?>]" accept="image/jpeg,image/png,image/webp"><small class="muted">Kosongkan bila tidak diganti.</small></div>
+        <div class="foto-f full<?= str_starts_with($path, 'akun.') ? ' bulat' : '' ?>"><span class="lbl"><?= h($lab) ?></span>
+          <div class="foto-row"><?php if ($cur): ?><img src="../<?= h($cur) ?>" alt="" loading="lazy"><?php endif; ?><div class="foto-in">
+          <input type="file" name="up[<?= h($key . '|' . $path) ?>]" accept="image/jpeg,image/png,image/webp"><small class="muted">JPG/PNG/WEBP. Kosongkan bila tidak diganti.</small></div></div></div>
       <?php elseif ($type === 'datetime'): ?>
         <label><?= h($lab) ?><input type="datetime-local" name="<?= h($name) ?>" value="<?= h($cur) ?>"></label>
       <?php else: ?>
         <label><?= h($lab) ?><input name="<?= h($name) ?>" maxlength="<?= (int)$f[3] ?>" value="<?= h($cur) ?>"></label>
       <?php endif; ?>
-    <?php endforeach; ?>
+    <?php endforeach; if ($grpNow !== null) echo '</div></fieldset>'; ?>
     </div>
   </section>
   <?php endforeach; ?>

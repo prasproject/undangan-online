@@ -53,3 +53,10 @@ CREATE TABLE IF NOT EXISTS tamu (
   UNIQUE KEY uk_kode (kode),
   KEY idx_grup (grup)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Catatan login admin gagal per IP (pembatas tebak password). Dibuat otomatis juga oleh admin.
+CREATE TABLE IF NOT EXISTS admin_login (
+  ip     VARBINARY(16) NOT NULL,
+  waktu  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_ip_waktu (ip, waktu)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

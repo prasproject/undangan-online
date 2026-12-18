@@ -75,3 +75,14 @@ Nomor boleh `0812…`, `+62 812…`, atau angka Excel yang kehilangan nol di dep
 | Template pesan WhatsApp | Daftar Tamu |
 
 Yang tetap di file (bagian desain, bukan isi): animasi sampul, peta & mini game, lagu latar.
+
+## Keamanan login admin
+
+- Login tidak memakai query SQL: password dicocokkan dengan `admin_password` di `api/config.php` (perbandingan aman waktu-konstan). Semua query lain memakai *prepared statement*.
+- Salah password 5x dalam 15 menit dari IP yang sama → login dikunci 15 menit.
+- Sesi admin habis setelah 2 jam tidak aktif, cookie `HttpOnly` + `SameSite=Strict` (+ `Secure` bila HTTPS), token CSRF di semua form, halaman admin tidak bisa dimuat dalam iframe.
+- **Disarankan**: simpan password sebagai hash, bukan teks biasa. Buat hash-nya:
+  ```
+  php -r 'echo password_hash("password-kamu", PASSWORD_DEFAULT), "\n";'
+  ```
+  lalu tempel hasilnya (diawali `$2y$...`) ke `admin_password` di `api/config.php`.

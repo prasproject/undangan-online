@@ -139,3 +139,10 @@ tr.bc-now{background:#fff7e3}
 [hidden]{display:none!important}
 .foto-f{display:flex;flex-direction:column;gap:6px}.foto-f .lbl{font-size:13px;font-weight:600}
 .foto-f img{width:100%;max-width:220px;aspect-ratio:16/10;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+fieldset.grp{border:1px solid var(--line);border-radius:10px;padding:14px 14px 16px;margin:0;min-width:0;background:var(--bg)}
+fieldset.grp legend{font-weight:650;font-size:13.5px;padding:0 6px;color:var(--navy)}
+.foto-f .foto-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.foto-f .foto-in{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.foto-f.bulat img{width:84px;height:84px;aspect-ratio:1;border-radius:50%;max-width:none}
+@media(min-width:960px){.grid2:has(> fieldset.grp + fieldset.grp){grid-template-columns:1fr 1fr}.grid2:has(> fieldset.grp + fieldset.grp)>fieldset.grp{grid-column:auto}}
+.grid2:has(> fieldset.grp),fieldset.grp .grid2{align-items:start}fieldset.grp{align-self:stretch}
