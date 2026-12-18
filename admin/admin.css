@@ -146,3 +146,20 @@ fieldset.grp legend{font-weight:650;font-size:13.5px;padding:0 6px;color:var(--n
 .foto-f.bulat img{width:84px;height:84px;aspect-ratio:1;border-radius:50%;max-width:none}
 @media(min-width:960px){.grid2:has(> fieldset.grp + fieldset.grp){grid-template-columns:1fr 1fr}.grid2:has(> fieldset.grp + fieldset.grp)>fieldset.grp{grid-column:auto}}
 .grid2:has(> fieldset.grp),fieldset.grp .grid2{align-items:start}fieldset.grp{align-self:stretch}
+/* ---- penataan ulang halaman isi ---- */
+fieldset.grp .grid2{grid-template-columns:1fr 1fr}
+fieldset.grp .grid2>.full{grid-column:1/-1}
+@media(max-width:600px){fieldset.grp .grid2{grid-template-columns:1fr}}
+.grid2:has(> fieldset.grp){grid-template-columns:1fr}
+@media(min-width:900px){.grid2:has(> fieldset.grp + fieldset.grp){grid-template-columns:1fr 1fr}}
+.grid2:has(> fieldset.grp)>fieldset.grp:only-of-type{grid-column:1/-1}
+/* kartu foto (Foto Tampilan) */
+fieldset.grp .grid2:has(> .foto-f.kartu){grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.foto-f.kartu{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px}
+.foto-f.kartu .foto-row{flex-direction:column;align-items:stretch;gap:8px}
+.foto-f.kartu img{width:100%;max-width:none;aspect-ratio:16/10}
+.foto-f.kartu input[type=file]{font-size:12px;width:100%}
+/* pencarian ucapan: kolom & tombol sebaris */
+form.row.grow{flex-wrap:nowrap}form.row.grow input{flex:1;min-width:0}
+fieldset.grp:has(input[type=datetime-local]){grid-column:1/-1}
+fieldset.grp:has(input[type=datetime-local]),fieldset.grp:has(.foto-f.kartu){grid-column:1/-1!important}fieldset.grp:has(input[type=datetime-local]) .grid2{grid-template-columns:minmax(0,360px)}

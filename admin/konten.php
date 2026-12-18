@@ -20,27 +20,27 @@ const SKEMA = [
     ]],
     'mempelai' => ['Mempelai', [
         ['mempelai', 'Data mempelai', [
-            ['wanita', 'Nama lengkap mempelai wanita', 'text', 80], ['wanitaP', 'Nama panggilan wanita', 'text', 30],
-            ['ortuWanita.0', 'Ayah mempelai wanita', 'text', 80], ['ortuWanita.1', 'Ibu mempelai wanita', 'text', 80],
-            ['pria', 'Nama lengkap mempelai pria', 'text', 80], ['priaP', 'Nama panggilan pria', 'text', 30],
-            ['ortuPria.0', 'Ayah mempelai pria', 'text', 80], ['ortuPria.1', 'Ibu mempelai pria', 'text', 80],
+            ['wanita', 'Mempelai wanita · Nama lengkap & gelar', 'text', 80, 'full' => 1], ['wanitaP', 'Mempelai wanita · Nama panggilan', 'text', 30, 'full' => 1],
+            ['ortuWanita.0', 'Mempelai wanita · Nama ayah', 'text', 80], ['ortuWanita.1', 'Mempelai wanita · Nama ibu', 'text', 80],
+            ['pria', 'Mempelai pria · Nama lengkap & gelar', 'text', 80, 'full' => 1], ['priaP', 'Mempelai pria · Nama panggilan', 'text', 30, 'full' => 1],
+            ['ortuPria.0', 'Mempelai pria · Nama ayah', 'text', 80], ['ortuPria.1', 'Mempelai pria · Nama ibu', 'text', 80],
         ]],
         ['ayat', 'Ayat / kutipan', [
-            ['t', 'Isi ayat', 'textarea', 300], ['r', 'Sumber (mis. Pengkhotbah 3:11)', 'text', 60],
+            ['t', 'Isi ayat', 'textarea', 300], ['r', 'Sumber (mis. Pengkhotbah 3:11)', 'text', 60, 'full' => 1],
         ]],
     ]],
     'acara' => ['Acara', [
         ['acara', 'Jadwal acara', [
-            ['countdown', 'Waktu hitung mundur (WIB)', 'datetime', 16],
-            ['pemberkatan.tgl', 'Pemberkatan · hari & tanggal', 'text', 60], ['pemberkatan.jam', 'Pemberkatan · jam', 'text', 40],
-            ['pemberkatan.tempat', 'Pemberkatan · tempat', 'text', 120], ['pemberkatan.q', 'Pemberkatan · kata kunci Google Maps', 'text', 160],
-            ['resepsi.tgl', 'Resepsi · hari & tanggal', 'text', 60], ['resepsi.jam', 'Resepsi · jam', 'text', 40],
-            ['resepsi.tempat', 'Resepsi · tempat', 'text', 120], ['resepsi.q', 'Resepsi · kata kunci Google Maps', 'text', 160],
+            ['countdown', 'Hitung mundur · Tanggal & jam acara (WIB) — dipakai untuk hitung mundur di sampul & halaman Acara', 'datetime', 16, 'full' => 1],
+            ['pemberkatan.tgl', 'Pemberkatan · Hari & tanggal', 'text', 60], ['pemberkatan.jam', 'Pemberkatan · Jam', 'text', 40],
+            ['pemberkatan.tempat', 'Pemberkatan · Tempat', 'text', 120, 'full' => 1], ['pemberkatan.q', 'Pemberkatan · Kata kunci Google Maps', 'text', 160, 'full' => 1],
+            ['resepsi.tgl', 'Resepsi · Hari & tanggal', 'text', 60], ['resepsi.jam', 'Resepsi · Jam', 'text', 40],
+            ['resepsi.tempat', 'Resepsi · Tempat', 'text', 120, 'full' => 1], ['resepsi.q', 'Resepsi · Kata kunci Google Maps', 'text', 160, 'full' => 1],
         ]],
     ]],
     'kisah' => ['Kisah', [
         ['kisah', 'Kisah pasangan', [
-            ['judul', 'Judul', 'text', 80],
+            ['judul', 'Judul', 'text', 80, 'full' => 1],
             ['isi', 'Isi cerita (setiap baris baru = paragraf baru)', 'textarea', 8000, 'rows' => 18],
         ]],
     ]],
@@ -55,11 +55,12 @@ const SKEMA = [
     ]],
     'foto' => ['Foto Tampilan', [
         ['foto', 'Foto mempelai & banner tiap tempat', [
-            ['wajahWanita', 'Foto mempelai wanita (halaman Pasangan)', 'foto'], ['wajahPria', 'Foto mempelai pria (halaman Pasangan)', 'foto'],
-            ['hero.pasangan', 'Banner · Pasangan', 'foto'], ['hero.acara', 'Banner · Acara', 'foto'],
-            ['hero.rsvp', 'Banner · Ucapan & RSVP', 'foto'], ['hero.hadiah', 'Banner · Hadiah', 'foto'],
-            ['hero.kisah', 'Banner · Kisah', 'foto'], ['hero.sosmed', 'Banner · Social Media', 'foto'],
-            ['hero.gallery', 'Banner · Gallery', 'foto'], ['kisah', 'Foto penutup Kisah', 'foto'],
+            ['wajahWanita', 'Foto mempelai & kisah · Mempelai wanita (halaman Pasangan)', 'foto'], ['wajahPria', 'Foto mempelai & kisah · Mempelai pria (halaman Pasangan)', 'foto'],
+            ['kisah', 'Foto mempelai & kisah · Foto penutup Kisah', 'foto'],
+            ['hero.pasangan', 'Banner atas tiap tempat · Pasangan', 'foto'], ['hero.acara', 'Banner atas tiap tempat · Acara', 'foto'],
+            ['hero.rsvp', 'Banner atas tiap tempat · Ucapan & RSVP', 'foto'], ['hero.hadiah', 'Banner atas tiap tempat · Hadiah', 'foto'],
+            ['hero.kisah', 'Banner atas tiap tempat · Kisah', 'foto'], ['hero.sosmed', 'Banner atas tiap tempat · Social Media', 'foto'],
+            ['hero.gallery', 'Banner atas tiap tempat · Gallery', 'foto'],
         ]],
     ]],
 ];
@@ -156,13 +157,13 @@ page_start($judul, 'konten.php?bag=' . $bag);
       <?php elseif ($type === 'textarea'): ?>
         <label class="full"><?= h($lab) ?><textarea name="<?= h($name) ?>" rows="<?= (int)($f['rows'] ?? 3) ?>" maxlength="<?= (int)$f[3] ?>"><?= h($cur) ?></textarea></label>
       <?php elseif ($type === 'foto'): ?>
-        <div class="foto-f full<?= str_starts_with($path, 'akun.') ? ' bulat' : '' ?>"><span class="lbl"><?= h($lab) ?></span>
+        <div class="foto-f<?= str_starts_with($path, 'akun.') ? ' bulat full' : ' kartu' ?>"><span class="lbl"><?= h($lab) ?></span>
           <div class="foto-row"><?php if ($cur): ?><img src="../<?= h($cur) ?>" alt="" loading="lazy"><?php endif; ?><div class="foto-in">
           <input type="file" name="up[<?= h($key . '|' . $path) ?>]" accept="image/jpeg,image/png,image/webp"><small class="muted">JPG/PNG/WEBP. Kosongkan bila tidak diganti.</small></div></div></div>
       <?php elseif ($type === 'datetime'): ?>
-        <label><?= h($lab) ?><input type="datetime-local" name="<?= h($name) ?>" value="<?= h($cur) ?>"></label>
+        <label class="<?= !empty($f['full']) ? 'full' : '' ?>"><?= h($lab) ?><input type="datetime-local" name="<?= h($name) ?>" value="<?= h($cur) ?>"></label>
       <?php else: ?>
-        <label><?= h($lab) ?><input name="<?= h($name) ?>" maxlength="<?= (int)$f[3] ?>" value="<?= h($cur) ?>"></label>
+        <label class="<?= !empty($f['full']) ? 'full' : '' ?>"><?= h($lab) ?><input name="<?= h($name) ?>" maxlength="<?= (int)$f[3] ?>" value="<?= h($cur) ?>"></label>
       <?php endif; ?>
     <?php endforeach; if ($grpNow !== null) echo '</div></fieldset>'; ?>
     </div>
