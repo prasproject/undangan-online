@@ -4,3 +4,7 @@ api/config.php
 foto-asli/
 .DS_Store
 *.log
+
+# hasil ekspor berisi data pribadi tamu/ucapan
+data-undangan-PRIBADI*.json
+migrasi/*-pribadi*.json

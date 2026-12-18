@@ -86,3 +86,19 @@ Yang tetap di file (bagian desain, bukan isi): animasi sampul, peta & mini game,
   php -r 'echo password_hash("password-kamu", PASSWORD_DEFAULT), "\n";'
   ```
   lalu tempel hasilnya (diawali `$2y$...`) ke `admin_password` di `api/config.php`.
+
+## Migrasi database (tanpa insert satu per satu)
+
+**Lewat terminal (SSH):**
+```
+php migrasi/migrate.php            # buat tabel + kolom baru + isi dari migrasi/seed.json (aman diulang)
+php migrasi/migrate.php --timpa    # sama, tapi isi undangan & galeri ditimpa dengan seed
+php migrasi/migrate.php export > migrasi/seed.json                     # simpan isi + galeri jadi seed
+php migrasi/migrate.php export --tamu --ucapan > data-undangan-PRIBADI.json   # + data tamu (JANGAN di-commit)
+php migrasi/migrate.php import data-undangan-PRIBADI.json
+```
+
+**Tanpa SSH:** buka Admin → **Migrasi Data**: tombol *Jalankan migrasi*, *Unduh JSON* (ekspor), dan *Impor*.
+
+Foto galeri: upload dulu folder `uploads/` ke hosting, lalu jalankan migrasi — foto yang ada di folder tapi belum di database otomatis didaftarkan + dibuat thumbnail-nya.
+Folder `migrasi/` diblokir dari web lewat `.htaccess`.

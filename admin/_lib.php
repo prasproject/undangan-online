@@ -22,6 +22,7 @@ const MENU = [
     'konten.php?bag=sosmed'   => 'Sosial Media',
     'konten.php?bag=foto'     => 'Foto Tampilan',
     'galeri.php'   => 'Galeri',
+    'migrasi.php'  => 'Migrasi Data',
 ];
 
 /** Data hiasan admin: nama panggilan, foto wajah, foto sampul, tanggal (gagal DB -> bawaan). */

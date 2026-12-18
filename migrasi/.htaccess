@@ -1,0 +1,3 @@
+# Folder migrasi tidak boleh dibuka dari browser (jalankan lewat terminal atau Admin → Migrasi)
+Require all denied
+Deny from all
