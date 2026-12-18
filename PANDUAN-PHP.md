@@ -45,7 +45,7 @@ Lalu buka http://127.0.0.1:8000/ dan http://127.0.0.1:8000/admin/ (jalankan `php
 
 ## WhatsApp via Fonnte
 1. Daftar di fonnte.com, tambah device, lalu **Connect → scan QR** dengan WhatsApp yang dipakai mengirim.
-2. Salin token device ke `fonnte_token` di `api/config.php`.
+2. Salin token device, lalu tempel di **Admin → Daftar Tamu → WhatsApp (Fonnte)** → Simpan token. Token disimpan di database (tabel `pengaturan`), tidak pernah ditampilkan utuh, dan tidak ikut ke halaman undangan. Tombol **Cek koneksi** untuk memastikan device tersambung.
 3. Di menu Daftar Tamu: tombol **Kirim** per tamu, atau **Kirim bertahap ke N tamu** (bisa per grup). Atur jeda (bawaan 2 dtk + acak 0–3 dtk) dan istirahat (tiap 20 pesan, 60 dtk). Biarkan tab admin tetap terbuka selama proses; berhenti otomatis kalau WA terputus/token/kuota bermasalah atau 3 kali gagal berturut-turut. Tamu yang sudah terkirim dilewati, jadi aman diulang.
 Tips: kirim bertahap per grup supaya nomor tidak diblokir WhatsApp; pastikan `url_undangan` sudah domain asli sebelum mengirim.
 

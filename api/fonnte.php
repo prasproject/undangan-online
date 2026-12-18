@@ -2,13 +2,22 @@
 /** Integrasi Fonnte (WhatsApp) + pembaca file daftar tamu (CSV / XLSX). Dipakai admin, tidak diakses langsung. */
 declare(strict_types=1);
 
-function fonnte_token(): string { return trim((string)(config()['fonnte_token'] ?? '')); }
+/** Token device Fonnte: disimpan di database (Admin → Daftar Tamu → WhatsApp). config.php hanya cadangan lama. */
+function fonnte_token(): string
+{
+    static $t = null; if ($t !== null) return $t;
+    try { $t = trim(rahasia_get('fonnte_token')); } catch (Throwable $e) { $t = ''; }
+    if ($t === '') $t = trim((string)(config()['fonnte_token'] ?? ''));
+    return $t;
+}
+/** Cek status device yang terhubung ke token. */
+function fonnte_cek(): array { return fonnte_call('device', []); }
 
 /** Panggil API Fonnte. Mengembalikan array JSON; status false bila gagal. */
 function fonnte_call(string $path, array $fields): array
 {
     $tok = fonnte_token();
-    if ($tok === '') return ['status' => false, 'reason' => 'token Fonnte belum diisi di api/config.php'];
+    if ($tok === '') return ['status' => false, 'reason' => 'token Fonnte belum diisi (Admin → Daftar Tamu → WhatsApp Fonnte)'];
     $ch = curl_init('https://api.fonnte.com/' . $path);
     curl_setopt_array($ch, [
         CURLOPT_POST => true,
@@ -28,7 +37,7 @@ function fonnte_call(string $path, array $fields): array
     $why = strtolower((string)($j['reason'] ?? ''));
     $saran = [
         'disconnected' => 'WhatsApp di Fonnte terputus: buka fonnte.com → Device → Connect, lalu scan QR',
-        'token invalid' => 'token Fonnte salah: cek fonnte_token di api/config.php',
+        'token invalid' => 'token Fonnte salah: periksa di Admin → Daftar Tamu → WhatsApp (Fonnte)',
         'insufficient quota' => 'kuota Fonnte habis',
         'target invalid' => 'nomor tujuan tidak valid',
     ];

@@ -16,7 +16,7 @@ return [
 
     // Token device Fonnte (https://fonnte.com) untuk kirim undangan WhatsApp dari menu Daftar Tamu.
     // Kosongkan untuk menonaktifkan; tombol Kirim WA biasa (wa.me) tetap ada.
-    'fonnte_token' => '',
+    'fonnte_token' => '',   // opsional/lama: sekarang token diisi di Admin → Daftar Tamu → WhatsApp (Fonnte)
 
     // Batas kirim ucapan per IP (anti-spam)
     'rate_limit'  => 5,    // maksimal kiriman

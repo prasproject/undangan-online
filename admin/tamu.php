@@ -39,6 +39,16 @@ $f = (string)($_GET['f'] ?? '');               // filter status: '', belum, kiri
 $qs = http_build_query(array_filter(['g' => $g, 'f' => $f]));
 $back = 'tamu.php' . ($qs ? '?' . $qs : '');
 $fonnteOn = fonnte_token() !== '';
+/** Status device Fonnte, disimpan di sesi 2 menit supaya halaman tidak lambat. */
+function wa_status(bool $paksa = false): array
+{
+    if (fonnte_token() === '') return ['on' => null];
+    $c = $_SESSION['wa_status'] ?? null;
+    if (!$paksa && $c && time() - $c['t'] < 120) return $c;
+    $r = fonnte_cek(); $d = strtolower((string)($r['device_status'] ?? ''));
+    $c = ['t' => time(), 'on' => !empty($r['status']) && $d === 'connect', 'dev' => $d, 'kuota' => (string)($r['quota'] ?? ''), 'why' => (string)($r['reason'] ?? '')];
+    return $_SESSION['wa_status'] = $c;
+}
 
 try {
     migrasi_tamu();
@@ -95,6 +105,18 @@ try {
         if ($act === 'delete_all') {
             $st = db()->prepare('DELETE FROM tamu' . ($g !== '' ? ' WHERE grup=?' : '')); $st->execute($g !== '' ? [$g] : []);
             flash($st->rowCount() . ' tamu dihapus.');
+        }
+        if ($act === 'fonnte_simpan') {
+            $tok = trim((string)($_POST['fonnte_token'] ?? ''));
+            if (!preg_match('/^[\x21-\x7E]{8,120}$/', $tok)) { flash('Token tidak valid: 8–120 karakter tanpa spasi.'); redirect('tamu.php#wa'); }
+            rahasia_set('fonnte_token', $tok); unset($_SESSION['wa_status']);
+            flash('Token Fonnte tersimpan di database.'); redirect('tamu.php#wa');
+        }
+        if ($act === 'fonnte_hapus') { rahasia_set('fonnte_token', ''); unset($_SESSION['wa_status']); flash('Token Fonnte dihapus.'); redirect('tamu.php#wa'); }
+        if ($act === 'fonnte_cek') {
+            $w = wa_status(true);
+            flash($w['on'] ? 'WhatsApp tersambung. Siap mengirim undangan.' : ($w['dev'] !== '' ? 'Token benar, tapi WhatsApp belum tersambung: buka fonnte.com → Device → Connect, lalu scan QR.' : 'Fonnte belum siap: ' . s1($w['why'] ?: 'tidak diketahui', 160)));
+            redirect('tamu.php#wa');
         }
         if ($act === 'pesan') {
             $t = mb_substr(str_replace("\r\n", "\n", trim((string)($_POST['wa_tpl'] ?? ''))), 0, 1500);
@@ -253,7 +275,7 @@ page_start('Daftar Tamu', 'tamu.php');
     <ol class="bc-log" id="bcLog"></ol>
   </div>
   <?php endif; ?>
-  <?php if (!$fonnteOn): ?><p class="note">Pengiriman otomatis nonaktif: isi <code>fonnte_token</code> di <code>api/config.php</code>. Tombol WA manual tetap bisa dipakai.</p><?php endif; ?>
+  <?php if (!$fonnteOn): ?><p class="note">Pengiriman otomatis nonaktif: isi token Fonnte di bagian <a href="#wa">WhatsApp (Fonnte)</a> di bawah. Tombol WA manual tetap bisa dipakai.</p><?php endif; ?>
   <?php if ($lokal): ?><p class="note warn">Link undangan masih memakai alamat komputer ini (<?= h(base_url()) ?>) dan tidak bisa dibuka tamu. Isi <code>url_undangan</code> di <code>api/config.php</code> sebelum mengirim.</p><?php endif; ?>
 
   <div class="filters">
@@ -303,6 +325,25 @@ page_start('Daftar Tamu', 'tamu.php');
     <input type="hidden" name="act" value="delete_all"><?= csrf_field() ?><button class="danger-t sm">Hapus <?= $g !== '' ? 'semua di grup ini' : 'semua tamu' ?></button>
   </form>
   <?php endif; ?>
+</section>
+
+<section class="panel" id="wa">
+  <div class="row between"><h2 style="margin:0">WhatsApp (Fonnte)</h2>
+    <?php $ws = wa_status(); if ($ws['on'] === null): ?><span class="pill">Belum ada token</span>
+    <?php elseif ($ws['on']): ?><span class="pill ok">● Tersambung<?= $ws['kuota'] !== '' ? ' · kuota ' . h($ws['kuota']) : '' ?></span>
+    <?php elseif ($ws['dev'] !== ''): ?><span class="pill bad">● WhatsApp terputus</span>
+    <?php else: ?><span class="pill bad">● Token bermasalah</span><?php endif; ?></div>
+  <?php if ($fonnteOn): ?><p class="small" style="margin:6px 0 0">Token: ••••••••<?= h(substr(fonnte_token(), -4)) ?><?php if ($ws['on'] === false && $ws['dev'] !== ''): ?> · <b>Scan QR dulu:</b> buka fonnte.com → Device → Connect, scan dengan WhatsApp yang dipakai mengirim, lalu klik <b>Cek koneksi</b>.<?php endif; ?></p><?php endif; ?>
+  <p class="hint">Token device dari fonnte.com → Device → token. Disimpan di database dan tidak pernah ditampilkan utuh atau dikirim ke halaman undangan.</p>
+  <form method="post" class="row" autocomplete="off">
+    <input type="hidden" name="act" value="fonnte_simpan"><?= csrf_field() ?>
+    <input type="password" name="fonnte_token" placeholder="<?= $fonnteOn ? 'Tempel token baru untuk mengganti' : 'Tempel token device Fonnte' ?>" autocomplete="new-password" spellcheck="false" maxlength="120" required style="flex:1;min-width:220px">
+    <button class="primary"><?= $fonnteOn ? 'Ganti token' : 'Simpan token' ?></button>
+  </form>
+  <?php if ($fonnteOn): ?><div class="row" style="margin-top:10px">
+    <form method="post"><input type="hidden" name="act" value="fonnte_cek"><?= csrf_field() ?><button class="ghost">Cek koneksi</button></form>
+    <form method="post" data-confirm="Hapus token Fonnte? Kirim otomatis akan nonaktif."><input type="hidden" name="act" value="fonnte_hapus"><?= csrf_field() ?><button class="danger-t">Hapus token</button></form>
+  </div><?php endif; ?>
 </section>
 
 <section class="panel">

@@ -102,6 +102,22 @@ function konten_set(string $k, $v): void
         ->execute([$k, json_encode($v, JSON_UNESCAPED_UNICODE)]);
 }
 
+/** Pengaturan rahasia (mis. token Fonnte) di tabel pengaturan. Kuncinya di luar KONTEN_KEYS, jadi tidak pernah ikut api/konten.php. */
+const RAHASIA_KEYS = ['fonnte_token'];
+function rahasia_get(string $k): string
+{
+    if (!in_array($k, RAHASIA_KEYS, true)) throw new InvalidArgumentException('Kunci tidak dikenal');
+    $s = db()->prepare('SELECT v FROM pengaturan WHERE k = ?'); $s->execute([$k]);
+    $v = $s->fetchColumn();
+    return $v === false ? '' : (string)json_decode((string)$v, true);
+}
+function rahasia_set(string $k, string $v): void
+{
+    if (!in_array($k, RAHASIA_KEYS, true)) throw new InvalidArgumentException('Kunci tidak dikenal');
+    if ($v === '') { db()->prepare('DELETE FROM pengaturan WHERE k = ?')->execute([$k]); return; }
+    db()->prepare('INSERT INTO pengaturan (k, v) VALUES (?, ?) ON DUPLICATE KEY UPDATE v = VALUES(v)')->execute([$k, json_encode($v)]);
+}
+
 /** Potong & rapikan teks satu baris. */
 function s1($v, int $max = 120): string
 {
