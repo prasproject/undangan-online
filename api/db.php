@@ -68,7 +68,7 @@ function clean_ucapan(array $in): array
 }
 
 // ---------------- isi undangan (tabel pengaturan) ----------------
-const KONTEN_KEYS = ['mempelai', 'ayat', 'acara', 'rekening', 'hadiah', 'sosmed', 'kisah', 'pesan', 'foto'];
+const KONTEN_KEYS = ['mempelai', 'ayat', 'acara', 'rekening', 'hadiah', 'sosmed', 'kisah', 'pesan', 'foto', 'video'];
 
 function konten_default(): array
 {
@@ -137,6 +137,21 @@ function simpan_foto(string $tmp): string
     $name = bin2hex(random_bytes(12)) . '.' . TIPE[$info[2]];
     if (!move_uploaded_file($tmp, UPLOAD_DIR . '/' . $name)) throw new RuntimeException('Gagal menyimpan foto.');
     return $name;
+}
+
+const VIDEO_MAX = 100 * 1024 * 1024;
+/** Simpan video unggahan (MP4/WEBM, dicek dari isi file, bukan nama) di uploads/video/; hasil: path relatif dari root situs. */
+function simpan_video(string $tmp): string
+{
+    $h = (string)file_get_contents($tmp, false, null, 0, 16);
+    if (substr($h, 4, 4) === 'ftyp') $ext = 'mp4';
+    elseif (substr($h, 0, 4) === "\x1A\x45\xDF\xA3") $ext = 'webm';
+    else throw new RuntimeException('Format video harus MP4 atau WEBM.');
+    $dir = UPLOAD_DIR . '/video';
+    if (!is_dir($dir)) mkdir($dir, 0755, true);
+    $name = bin2hex(random_bytes(12)) . '.' . $ext;
+    if (!move_uploaded_file($tmp, "$dir/$name")) throw new RuntimeException('Gagal menyimpan video.');
+    return "uploads/video/$name";
 }
 
 /** Salinan kecil (sisi terpanjang 1000px) di uploads/thumb/ untuk tampilan cepat; foto asli tidak diubah. */

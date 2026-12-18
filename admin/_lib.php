@@ -22,6 +22,7 @@ const MENU = [
     'konten.php?bag=sosmed'   => 'Sosial Media',
     'konten.php?bag=foto'     => 'Foto Tampilan',
     'galeri.php'   => 'Galeri',
+    'video.php'    => 'Video',
     'migrasi.php'  => 'Migrasi Data',
 ];
 

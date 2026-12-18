@@ -1,6 +1,15 @@
 {
     "dibuat": "2026-12-18T18:13:34+00:00",
-    "pengaturan": [],
+    "pengaturan": {
+        "video": [
+            {
+                "judul": "Video kami",
+                "src": "video/video-viral.mp4",
+                "poster": "video/video-viral.jpg",
+                "aktif": true
+            }
+        ]
+    },
     "galeri": [
         {
             "file": "9148c580355c9d5ffe06b704.jpg",

@@ -119,6 +119,13 @@ input,textarea{width:100%;box-sizing:border-box;font:15px var(--disp);background
 #mission{position:absolute;left:10px;right:10px;top:calc(56px + env(safe-area-inset-top,0px));background:#0a1834e6;border:1px solid #d9b56a88;border-radius:12px;padding:8px 12px;font-size:12px;line-height:1.4;color:#f6efdf;pointer-events:none}
 #mission b{color:#f5c22b}#mission .arr{display:inline-block;color:#ff8fb1;font-size:16px;margin-left:4px}
 .reu{position:relative;overflow:hidden}.pair{display:flex;align-items:flex-end;justify-content:center;gap:4px;padding:10px 0}.pair img{height:150px;width:auto}
+.vplay{position:relative;display:block;width:100%;max-width:300px;margin:4px auto 12px;padding:0;border:2px solid #f5c22b;border-radius:14px;overflow:hidden;background:#000;cursor:pointer;aspect-ratio:16/9}
+.vplay img{width:100%;height:100%;object-fit:cover;opacity:.8;display:block}
+.vplay .pl{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:#f5c22bee;color:#3a2410;font-size:22px;display:grid;place-items:center;padding-left:4px;box-shadow:0 4px 18px #0008;animation:vpl 1.2s infinite}
+@keyframes vpl{0%{box-shadow:0 0 0 0 #f5c22baa}100%{box-shadow:0 0 0 16px #f5c22b00}}
+.vplay .tx{position:absolute;left:0;right:0;bottom:8px;color:#fff;font-weight:800;font-size:13px;text-shadow:0 1px 4px #000}
+.vfull{position:fixed;inset:0;z-index:9999;background:#000;display:grid;place-items:center}.vfull video{width:100%;height:100%;object-fit:contain;background:#000}
+.vfull .vx{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:42px;height:42px;border-radius:50%;border:0;background:#fff3;color:#fff;font-size:20px;cursor:pointer;z-index:2}
 .hrt{font-size:34px;color:#ff8fb1;animation:pop 1s infinite alternate}.reu .v{color:#f5c22b;font-weight:800}
 
 #map2d{position:absolute;left:0;top:0;transform-origin:0 0;touch-action:none;cursor:pointer}
@@ -542,14 +549,14 @@ let GALERI=[];
 let IGINFO={agathasekar13:{foto:"assets/ig-agathasekar13.png",nama:"Agatha Pricillia Sekar Tamtomo",peran:"Tata · Artist",i:0},
  amos_prast:{foto:"assets/ig-amos_prast.png",nama:"Andreas Amos Prasetya",peran:"Amos · Entrepreneur",i:1}};
 /* foto mempelai & banner tiap tempat (Admin → Foto Tampilan); nilai di bawah hanya cadangan tanpa server */
-let FOTO={wajahWanita:"assets/foto/wajah-tata.jpg",wajahPria:"assets/foto/wajah-amos.jpg",kisah:"assets/foto/gallery.jpg",hero:{}};
+let VIDEOS=[{judul:"Video kami",src:"video/video-viral.mp4",poster:"video/video-viral.jpg",aktif:true}],FOTO={wajahWanita:"assets/foto/wajah-tata.jpg",wajahPria:"assets/foto/wajah-amos.jpg",kisah:"assets/foto/gallery.jpg",hero:{}};
 const escDeep=(v,k)=>typeof v=="string"?(k=="q"?v:esc(v)):Array.isArray(v)?v.map(x=>escDeep(x)):v&&typeof v=="object"?Object.fromEntries(Object.entries(v).map(([a,b])=>[a,escDeep(b,a)])):v;
 fetch("api/konten.php",{cache:"no-cache"}).then(r=>r.json()).then(j=>{if(!j||!j.ok)return;const d=escDeep(j.data);
  if(d.mempelai)Object.assign(WA,d.mempelai);if(d.ayat)WA.ayat=d.ayat;
  if(d.acara){WA.pemberkatan=d.acara.pemberkatan;WA.resepsi=d.acara.resepsi;if(d.acara.countdown)WA.countdown=d.acara.countdown}
  if(d.rekening)WA.rekening=d.rekening;if(d.hadiah){WA.hadiahTxt=d.hadiah.pengantar;WA.alamatGift=d.hadiah.alamat}
  if(d.sosmed){const ak=(d.sosmed.akun||[]).filter(a=>a&&a.user);IGINFO={};ak.forEach((a,i)=>IGINFO[a.user.toLowerCase()]={foto:a.foto,nama:a.nama,peran:a.peran,i});
-  WA.ig=[...new Set([...ak.map(a=>a.user),...(d.sosmed.ig||[])])]}if(d.foto)FOTO=Object.assign(FOTO,d.foto);if(d.kisah){STORY=d.kisah.isi;WA.kisahJudul=d.kisah.judul}GALERI=d.galeri||[];window.cvIsi&&cvIsi();
+  WA.ig=[...new Set([...ak.map(a=>a.user),...(d.sosmed.ig||[])])]}if(d.foto)FOTO=Object.assign(FOTO,d.foto);if(Array.isArray(d.video))VIDEOS=d.video;if(d.kisah){STORY=d.kisah.isi;WA.kisahJudul=d.kisah.judul}GALERI=d.galeri||[];window.cvIsi&&cvIsi();
  const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(WA.countdown);if(m)document.querySelectorAll("[data-tgl]").forEach(e=>e.textContent=`${m[3]} · ${m[2]} · ${m[1]}`)}).catch(()=>{});
 /* Nama tamu dari link: .../artifact/xxx#Budi_Santoso */
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -749,9 +756,19 @@ const GUN_SVG=`<svg viewBox="0 0 40 60"><path d="M20 2C25 12 36 22 37 36c1 10-3 
 function reunion(){[0,2,4,5,7].forEach((n,i)=>setTimeout(()=>ping(n,.12),i*160));if(A)setTimeout(()=>{cling(A.currentTime,.07);cling(A.currentTime+.4,.05)},900);
  const a=SPR[hero],b=SPR[hero=="B"?"N":"B"];mg.hidden=false;
  mg.innerHTML=`<div class="mgc reu"><div class="eyebrow">Misi selesai</div><h2>Sigaraning Nyawa</h2><div class="pair"><img src="${a.toDataURL()}" alt=""><span class="hrt">❤</span><img src="${b.toDataURL()}" alt="" style="transform:scaleX(-1)"></div>
- <p><i>Garwa iku sigaraning nyawa</i> — pasangan adalah separuh jiwa.<br>Setelah perjalanan panjang, Amos dan Tata akhirnya saling menemukan.</p><p class="v">${WA.pemberkatan.tgl}</p><button class="big" id="reok">Lanjut Menjelajah</button></div>`;
+ <p><i>Garwa iku sigaraning nyawa</i> — pasangan adalah separuh jiwa.<br>Setelah perjalanan panjang, Amos dan Tata akhirnya saling menemukan.</p><p class="v">${WA.pemberkatan.tgl}</p>${VIDEOS.filter(v=>v&&v.aktif&&v.src).map((v,i)=>`<button class="vplay" data-vi="${VIDEOS.indexOf(v)}" aria-label="Putar ${escH(v.judul||"video")}">${v.poster?`<img src="${escH(v.poster)}" alt="">`:""}<span class="pl">▶</span><span class="tx">${escH(v.judul||"Putar video")}</span></button>`).join("")}<button class="big" id="reok">Lanjut Menjelajah</button></div>`;
  celebrate(9,220,5.5);
- document.getElementById("reok").onclick=()=>{mg.hidden=true}}
+ document.getElementById("reok").onclick=()=>{mg.hidden=true};mg.querySelectorAll(".vplay").forEach(b=>b.onclick=()=>putarVideo(VIDEOS[+b.dataset.vi]))}
+function escH(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+// Video kenangan: langsung layar penuh; musik latar dijeda selama video diputar lalu dilanjutkan
+function putarVideo(V){if(!V)return;const musikTadi=on&&!song.paused;if(musikTadi)song.pause();
+ const w=document.createElement("div");w.className="vfull";w.innerHTML=`<video src="${escH(V.src)}"${V.poster?` poster="${escH(V.poster)}"`:""} playsinline controls preload="auto"></video><button class="vx" aria-label="Tutup video">✕</button>`;document.body.appendChild(w);
+ const v=w.querySelector("video");let selesai=false;
+ const tutup=()=>{if(selesai)return;selesai=true;v.pause();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});w.remove();if(musikTadi&&on)song.play().catch(()=>{})};
+ w.querySelector(".vx").onclick=tutup;v.addEventListener("ended",tutup);v.addEventListener("webkitendfullscreen",tutup);
+ document.addEventListener("fullscreenchange",function f(){if(!document.fullscreenElement){document.removeEventListener("fullscreenchange",f);tutup()}});
+ v.play().catch(()=>{});
+ try{if(w.requestFullscreen)w.requestFullscreen().catch(()=>{});else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()}catch(e){}}
 
 
 

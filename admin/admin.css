@@ -209,3 +209,8 @@ tr.dipilih td{background:#f6f1e3}
 .pilih-bar .sp{flex:1}
 .pilih-bar button.sm:not(.primary){background:transparent;color:#fff;border-color:#ffffff55}
 .pilih-bar button.primary{background:#f3d58a;color:#1f2f5a;border-color:#f3d58a}
+.vid-list{display:grid;gap:14px}
+.vid{display:grid;grid-template-columns:minmax(0,320px) 1fr;gap:16px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.vid video{width:100%;aspect-ratio:16/9;background:#000;border-radius:8px}
+.vid.off{opacity:.6}.vid-b .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.vid-b .row form{margin:0}
+@media (max-width:700px){.vid{grid-template-columns:1fr}}

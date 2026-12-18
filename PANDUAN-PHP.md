@@ -104,3 +104,7 @@ Foto galeri: upload dulu folder `uploads/` ke hosting, lalu jalankan migrasi —
 Folder `migrasi/` diblokir dari web lewat `.htaccess`.
 
 **Seeder tamu:** tulis daftar tamu di `migrasi/tamu-pribadi.json` (format `{"tamu":[{"nama":"…","wa":"62…","grup":"…"}]}`), lalu jalankan migrasi. Tamu yang sudah ada (nama + nomor sama) dilewati. File ini sengaja tidak ikut ke GitHub karena berisi nomor WA, jadi upload manual ke hosting.
+
+## Video (popup Misi selesai)
+
+Admin → **Video**: tambah video (MP4/WEBM, maks 100 MB, tetap dibatasi `upload_max_filesize` hosting), poster opsional, ubah judul tombol, tampil/sembunyi, urutan ↑↓, hapus. Video bawaan `video/video-viral.mp4` ikut seeder (`migrasi/seed.json`). File unggahan disimpan di `uploads/video/`.

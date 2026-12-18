@@ -37,6 +37,9 @@ return [
             'gallery' => 'assets/foto/hero-gallery.jpg',
         ],
     ],
+    'video' => [
+        ['judul' => 'Video kami', 'src' => 'video/video-viral.mp4', 'poster' => 'video/video-viral.jpg', 'aktif' => true],
+    ],
     'kisah' => ['judul' => 'A Story Written in His Time', 'isi' => <<<'TXT'
 Jauh sebelum mengenal arti cinta, 2 anak kecil pernah dipertemukan di bawah lonceng Gereja St. Perawan Maria Regina Purbowardayan. Seorang anak lelaki jahil yang gemar mengganggu, dan seorang gadis kecil penyuka gaun glitter yang mudah menangis. Saat itu, mereka hanyalah dua anak yang kebetulan berbagi ruang bermain, tanpa pernah tahu bahwa kehidupan kelak akan mempertemukan mereka dengan cara yang jauh lebih indah.
 Tahun-tahun berlalu. Takdir membawa mereka kembali ke bangku yang sama di SMA Van Lith Muntilan. Dari teman sekelas, teman kuliah, hingga dua sahabat yang tumbuh bersama dalam canda, perselisihan kecil, dan cerita-cerita sederhana. Mereka melewati banyak musim kehidupan, tanpa pernah menyangka bahwa di antara sekian banyak pertemuan, akan ada satu pertemuan yang mengubah segalanya.
