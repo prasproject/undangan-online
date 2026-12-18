@@ -102,3 +102,5 @@ php migrasi/migrate.php import data-undangan-PRIBADI.json
 
 Foto galeri: upload dulu folder `uploads/` ke hosting, lalu jalankan migrasi — foto yang ada di folder tapi belum di database otomatis didaftarkan + dibuat thumbnail-nya.
 Folder `migrasi/` diblokir dari web lewat `.htaccess`.
+
+**Seeder tamu:** tulis daftar tamu di `migrasi/tamu-pribadi.json` (format `{"tamu":[{"nama":"…","wa":"62…","grup":"…"}]}`), lalu jalankan migrasi. Tamu yang sudah ada (nama + nomor sama) dilewati. File ini sengaja tidak ikut ke GitHub karena berisi nomor WA, jadi upload manual ke hosting.

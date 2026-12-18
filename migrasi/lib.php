@@ -130,12 +130,15 @@ function mg_thumb(): array
 }
 
 /** Jalankan semua langkah. */
+/** Seeder tamu: berisi nomor WA, tidak ikut ke GitHub (lihat .gitignore). */
+const MG_TAMU = __DIR__ . '/tamu-pribadi.json';
+
 function mg_jalan(bool $timpa = false, string $seed = MG_SEED): array
 {
     try { db()->query('SELECT 1'); }
     catch (Throwable $e) { throw new RuntimeException('Tidak bisa terhubung ke database — cek db_host/db_name/db_user/db_pass di api/config.php (' . $e->getMessage() . ')'); }
     $log = [];
-    foreach ([['Tabel', fn() => mg_tabel()], ['Kolom', fn() => mg_kolom()], ['Seed', fn() => mg_seed($seed, $timpa)], ['Uploads', fn() => mg_scan_uploads()], ['Thumbnail', fn() => mg_thumb()]] as [$nama, $f]) {
+    foreach ([['Tabel', fn() => mg_tabel()], ['Kolom', fn() => mg_kolom()], ['Seed', fn() => mg_seed($seed, $timpa)], ['Seed tamu', fn() => is_file(MG_TAMU) ? mg_seed(MG_TAMU, false) : ['seed tamu: migrasi/tamu-pribadi.json tidak ada, dilewati']], ['Uploads', fn() => mg_scan_uploads()], ['Thumbnail', fn() => mg_thumb()]] as [$nama, $f]) {
         try { foreach ($f() as $l) $log[] = "✓ $l"; }
         catch (Throwable $e) { $log[] = "✗ $nama: " . $e->getMessage(); }
     }
