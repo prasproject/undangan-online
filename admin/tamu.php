@@ -171,7 +171,13 @@ try {
     if ($f === 'belum') $where[] = "dikirim = 0 AND kirim_info = ''";
     if ($f === 'kirim') $where[] = 'dikirim = 1';
     if ($f === 'gagal') $where[] = "dikirim = 0 AND kirim_info <> ''";
-    $st = db()->prepare('SELECT * FROM tamu' . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY created_at DESC, id DESC LIMIT 1000');
+    $wsql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
+    $sc = db()->prepare('SELECT COUNT(*) FROM tamu' . $wsql); $sc->execute($args);
+    $nRows = (int)$sc->fetchColumn();
+    $per = in_array((int)($_GET['n'] ?? 0), [25, 50, 100], true) ? (int)$_GET['n'] : 25;
+    $pages = max(1, (int)ceil($nRows / $per));
+    $hal = min($pages, max(1, (int)($_GET['p'] ?? 1)));
+    $st = db()->prepare('SELECT * FROM tamu' . $wsql . ' ORDER BY created_at DESC, id DESC LIMIT ' . $per . ' OFFSET ' . (($hal - 1) * $per));
     $st->execute($args);
     $rows = $st->fetchAll();
     $grups = db()->query("SELECT grup, COUNT(*) n FROM tamu WHERE grup <> '' GROUP BY grup ORDER BY grup")->fetchAll();
@@ -321,6 +327,18 @@ page_start('Daftar Tamu', 'tamu.php');
     <?php endforeach; ?>
     </tbody>
   </table></div>
+  <?php $q = fn(array $x) => '?' . h(http_build_query(array_filter(['g' => $g, 'f' => $f, 'n' => $per === 25 ? null : $per] + $x))); ?>
+  <div class="pager" role="navigation" aria-label="Halaman daftar tamu">
+    <span class="muted">Menampilkan <?= ($hal - 1) * $per + 1 ?>–<?= min($nRows, $hal * $per) ?> dari <?= $nRows ?> tamu</span>
+    <?php if ($pages > 1): ?><span class="pg">
+      <?php if ($hal > 1): ?><a class="btn sm" href="<?= $q(['p' => $hal - 1]) ?>">‹ Sebelumnya</a><?php endif; ?>
+      <?php for ($i = 1; $i <= $pages; $i++): if ($i === 1 || $i === $pages || abs($i - $hal) <= 2): ?>
+        <a class="btn sm <?= $i === $hal ? 'primary' : '' ?>" href="<?= $q(['p' => $i]) ?>"<?= $i === $hal ? ' aria-current="page"' : '' ?>><?= $i ?></a>
+      <?php elseif (abs($i - $hal) === 3): ?><span class="muted">…</span><?php endif; endfor; ?>
+      <?php if ($hal < $pages): ?><a class="btn sm" href="<?= $q(['p' => $hal + 1]) ?>">Berikutnya ›</a><?php endif; ?>
+    </span><?php endif; ?>
+    <span class="pg"><?php foreach ([25, 50, 100] as $n): ?><a class="seg <?= $per === $n ? 'on' : '' ?>" href="?<?= h(http_build_query(array_filter(['g' => $g, 'f' => $f, 'n' => $n === 25 ? null : $n]))) ?>"><?= $n ?>/hal</a><?php endforeach; ?></span>
+  </div>
   <form method="post" class="foot" data-confirm="Hapus <?= $g !== '' ? 'semua tamu di grup ' . h($g) : 'SEMUA tamu' ?>? Tidak bisa dibatalkan.">
     <input type="hidden" name="act" value="delete_all"><?= csrf_field() ?><button class="danger-t sm">Hapus <?= $g !== '' ? 'semua di grup ini' : 'semua tamu' ?></button>
   </form>
