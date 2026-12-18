@@ -121,7 +121,7 @@ function rahasia_set(string $k, string $v): void
 /** Potong & rapikan teks satu baris. */
 function s1($v, int $max = 120): string
 {
-    return mb_substr(trim(preg_replace('/\s+/u', ' ', (string)$v)), 0, $max);
+    return rtrim(mb_substr(trim(preg_replace('/\s+/u', ' ', (string)$v)), 0, $max));
 }
 
 const UPLOAD_DIR = __DIR__ . '/../uploads';

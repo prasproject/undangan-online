@@ -337,13 +337,13 @@ page_start('Daftar Tamu', 'tamu.php');
         <td class="act">
           <?php if ($fonnteOn && $t['wa'] !== ''): ?>
             <form method="post" data-confirm="Kirim undangan WhatsApp ke <?= h($t['nama']) ?> (+<?= h($t['wa']) ?>) lewat Fonnte?"><input type="hidden" name="act" value="fonnte_one"><input type="hidden" name="id" value="<?= (int)$t['id'] ?>"><?= csrf_field() ?><button class="sm <?= $t['dikirim'] ? '' : 'primary' ?>"><?= $t['dikirim'] ? 'Kirim ulang' : ($gagal ? 'Coba lagi' : 'Kirim') ?></button></form>
-          <?php elseif ($t['wa'] !== ''): ?>
+          <?php endif; ?>
+          <?php if ($t['wa'] !== ''): ?>
             <a class="btn sm" href="https://wa.me/<?= h($t['wa']) ?>?text=<?= h(rawurlencode(pesan_tamu($t, $tpl))) ?>" target="_blank" rel="noopener">Buka WA</a>
           <?php endif; ?>
           <details class="more"><summary class="btn sm" aria-label="Aksi lain untuk <?= h($t['nama']) ?>">⋯</summary><div class="menu">
             <button type="button" data-copy="<?= h($link) ?>">Salin link undangan</button>
             <button type="button" data-copy="<?= h(pesan_tamu($t, $tpl)) ?>">Salin pesan</button>
-            <?php if ($t['wa'] !== '' && $fonnteOn): ?><a href="https://wa.me/<?= h($t['wa']) ?>?text=<?= h(rawurlencode(pesan_tamu($t, $tpl))) ?>" target="_blank" rel="noopener">Buka di WhatsApp sendiri</a><?php endif; ?>
             <form method="post"><input type="hidden" name="act" value="sent"><input type="hidden" name="id" value="<?= (int)$t['id'] ?>"><?= csrf_field() ?><button><?= $t['dikirim'] ? 'Tandai belum dikirim' : 'Tandai sudah dikirim' ?></button></form>
             <a href="?<?= h(http_build_query(array_filter(['g' => $g, 'f' => $f, 'edit' => $t['id']]))) ?>#form">Ubah data</a>
             <form method="post" data-confirm="Hapus <?= h($t['nama']) ?> dari daftar tamu?"><input type="hidden" name="act" value="delete"><input type="hidden" name="id" value="<?= (int)$t['id'] ?>"><?= csrf_field() ?><button class="danger-t">Hapus</button></form>
