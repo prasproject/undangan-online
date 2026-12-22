@@ -122,7 +122,7 @@ function require_admin(): void
 
     $fl = $_SESSION['flash'] ?? ''; unset($_SESSION['flash']); ?>
 <?php $b = brand(); [$tgl, $sisa] = brand_tgl(); ?>
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin · <?= h($b['w'] . ' & ' . $b['p']) ?></title><?= FONT_HIAS ?><link rel="stylesheet" href="admin.css"></head>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin · <?= h($b['w'] . ' & ' . $b['p']) ?></title><link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="theme-color" content="#1d3461"><?= FONT_HIAS ?><link rel="stylesheet" href="admin.css"></head>
 <body class="login">
 <aside class="lg-foto" style="background-image:url('../<?= h($b['cover']) ?>')">
   <div class="lg-cap"><span class="lg-k">The Wedding of</span><b class="lg-n"><?= h($b['w']) ?> &amp; <?= h($b['p']) ?></b><span class="lg-d"><?= h($tgl) ?></span></div>
@@ -143,7 +143,7 @@ function page_start(string $title, string $active): void
 {
     $fl = $_SESSION['flash'] ?? ''; unset($_SESSION['flash']); ?>
 <?php $b = brand(); [$tgl, $sisa] = brand_tgl(); ?>
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><?= h($title) ?> · Admin <?= h($b['w'] . ' & ' . $b['p']) ?></title><?= FONT_HIAS ?><link rel="stylesheet" href="admin.css"></head>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><?= h($title) ?> · Admin <?= h($b['w'] . ' & ' . $b['p']) ?></title><link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png"><link rel="apple-touch-icon" href="../assets/icon-180.png"><meta name="theme-color" content="#1d3461"><?= FONT_HIAS ?><link rel="stylesheet" href="admin.css"></head>
 <body>
 <header><div class="hd-l"><span class="mono sm" aria-hidden="true"><?= h(mb_substr($b['w'], 0, 1)) ?><i>&amp;</i><?= h(mb_substr($b['p'], 0, 1)) ?></span><div><h1><?= h($title) ?></h1><span class="muted"><?= h($b['w'] . ' & ' . $b['p']) ?> · Admin undangan</span></div></div>
   <div class="row"><a class="btn ghost" href="../" target="_blank" rel="noopener">Lihat undangan ↗</a>
