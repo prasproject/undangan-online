@@ -214,5 +214,8 @@ tr.dipilih td{background:#f6f1e3}
 .vid video{width:100%;aspect-ratio:16/9;background:#000;border-radius:8px}
 .vid.off{opacity:.6}.vid-b .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.vid-b .row form{margin:0}
 @media (max-width:700px){.vid{grid-template-columns:1fr}}
-form.cari{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
-form.cari input[type=search]{flex:1;min-width:220px;max-width:420px}
+form.cari{display:flex;flex-wrap:nowrap;gap:8px;align-items:center;margin:0 0 12px}
+form.cari input[type=search]{flex:1 1 auto;width:auto;min-width:0}
+form.cari button,form.cari .btn{flex:none;white-space:nowrap}
+form.cari .small{flex:none;white-space:nowrap}
+@media (max-width:600px){form.cari{flex-wrap:wrap}form.cari input[type=search]{flex-basis:100%}}

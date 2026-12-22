@@ -414,6 +414,6 @@ page_start('Daftar Tamu', 'tamu.php');
     <div class="actions"><button class="primary">Simpan template</button></div>
   </form>
 </section>
-<script src="admin.js"></script>
-<script src="broadcast.js"></script>
+<script src="admin.js?v=<?= aset_v('admin.js') ?>"></script>
+<script src="broadcast.js?v=<?= aset_v('broadcast.js') ?>"></script>
 <?php page_end();

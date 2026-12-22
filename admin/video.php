@@ -104,5 +104,5 @@ page_start('Video', 'video.php');
   <?php endforeach; ?>
   </div>
 </section>
-<script src="admin.js"></script>
+<script src="admin.js?v=<?= aset_v('admin.js') ?>"></script>
 <?php page_end();

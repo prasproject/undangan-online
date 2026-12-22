@@ -172,5 +172,5 @@ page_start($judul, 'konten.php?bag=' . $bag);
   <div class="row"><button class="primary">Simpan</button>
     <button class="ghost" name="act" value="reset" formnovalidate data-confirm-btn="Kembalikan isi &quot;<?= h($judul) ?>&quot; ke bawaan? Perubahan yang tersimpan akan hilang.">Kembalikan ke bawaan</button></div>
 </form>
-<script src="admin.js"></script>
+<script src="admin.js?v=<?= aset_v('admin.js') ?>"></script>
 <?php page_end();

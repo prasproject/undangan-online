@@ -63,5 +63,5 @@ page_start('Migrasi Data', 'migrasi.php');
     <div><button class="primary">Impor</button></div></form>
 </section>
 </div>
-<script src="admin.js"></script>
+<script src="admin.js?v=<?= aset_v('admin.js') ?>"></script>
 <?php page_end();
