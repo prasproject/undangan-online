@@ -156,7 +156,7 @@ input,textarea{width:100%;box-sizing:border-box;font:15px var(--disp);background
 
 .npc{position:absolute;width:auto;max-width:none;pointer-events:none;transform-origin:50% 100%;filter:drop-shadow(0 2px 2px #0006)}
 .npcshd{z-index:0}
-.spot{z-index:5000}.ring{z-index:4000}.heart{z-index:4500}.partner{z-index:3000}
+.spot{z-index:5000;transform:translate(-50%,0)}.spot i{display:none}.ring{z-index:4000}.heart{z-index:4500}.partner{z-index:3000}
 #mission:empty{display:none}#intro{z-index:20}
 
 .prop{position:absolute;pointer-events:none;transform-origin:50% 100%;filter:drop-shadow(0 6px 6px #0005)}
@@ -687,7 +687,7 @@ async function build(){renderer=true;
 function layout(){if(!mapEl)return;const W=stage.clientWidth,H=stage.clientHeight;K=Math.max(1.35*W/IMW,H/IMH*1.02);mapEl.style.width=IMW*K+"px";mapEl.style.height=IMH*K+"px";
  fx.width=W*Math.min(devicePixelRatio||1,2);fx.height=H*Math.min(devicePixelRatio||1,2);
  if(MUSIK.el){MUSIK.el.style.left=MUSIK.x*K+"px";MUSIK.el.style.top=MUSIK.y*K+"px";MUSIK.el.classList.toggle("on",on)}
- SPOTS.forEach(s=>{s.el.style.left=s.x*K+"px";s.el.style.top=s.y*K+"px";s.ring.style.left=s.ex*K+"px";s.ring.style.top=s.ey*K+"px"});
+ SPOTS.forEach(s=>{s.el.style.left=s.ex*K+"px";s.el.style.top=(s.ey*K+6)+"px";s.ring.style.left=s.ex*K+"px";s.ring.style.top=s.ey*K+"px"});
  PROPS.forEach(p=>{const w=p.w*K,h=w*p.ar;Object.assign(p.el.style,{width:w+"px",height:h+"px",left:(p.x*K-w/2)+"px",top:(p.y*K-h)+"px",zIndex:Math.round(p.y)})});
  trail.forEach(h=>{h.style.left=h.mx*K+"px";h.style.top=h.my*K+"px"});if(partnerEl)placePartner()}
 function setHeroMesh(){if(!playerEl||!SPR[hero])return;playerEl.src=SPR[hero].toDataURL();playerEl.dataset.h=hero=="B"?220:205}

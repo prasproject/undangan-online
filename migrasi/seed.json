@@ -1,5 +1,5 @@
 {
-    "dibuat": "2026-12-18T18:13:34+00:00",
+    "dibuat": "2026-12-22T22:16:00+07:00 (dari dump sugengha_agatha.sql)",
     "pengaturan": {
         "video": [
             {
@@ -8,7 +8,25 @@
                 "poster": "video/video-viral.jpg",
                 "aktif": true
             }
-        ]
+        ],
+        "ayat": {
+            "t": "Jika kita saling mengasihi, Allah tetap di dalam kita, dan kasih-Nya sempurna di dalam kita.",
+            "r": "1 Yohanes 4:12"
+        },
+        "mempelai": {
+            "wanita": "Rr. Agatha Pricillia Sekar Tamtomo, S.M., M.M.",
+            "wanitaP": "Tata",
+            "ortuWanita": [
+                "RM. Andreas Bani Tamtomo",
+                "Bernadetha Nunung N."
+            ],
+            "pria": "Andreas Amos Prasetya, B.M",
+            "priaP": "Amos",
+            "ortuPria": [
+                "Yohanes Heru Prayitno",
+                "Stefana R. Yuniati"
+            ]
+        }
     },
     "galeri": [
         {

@@ -9,10 +9,16 @@ function config(): array
     static $cfg = null;
     if ($cfg === null) {
         $file = __DIR__ . '/config.php';
-        if (!is_file($file)) {
+        $cfg = is_file($file) ? require $file : require __DIR__ . '/config.sample.php';
+        // Docker / server: variabel environment menimpa config.php (tanpa env, perilaku lama tidak berubah)
+        foreach (['db_host' => 'DB_HOST', 'db_port' => 'DB_PORT', 'db_name' => 'DB_NAME', 'db_user' => 'DB_USER', 'db_pass' => 'DB_PASS',
+                  'admin_password' => 'ADMIN_PASSWORD', 'url_undangan' => 'URL_UNDANGAN'] as $k => $env) {
+            $v = getenv($env);
+            if ($v !== false && $v !== '') $cfg[$k] = $k === 'db_port' ? (int)$v : $v;
+        }
+        if (!is_file($file) && getenv('DB_HOST') === false) {
             throw new RuntimeException('config.php belum dibuat. Salin api/config.sample.php menjadi api/config.php.');
         }
-        $cfg = require $file;
     }
     return $cfg;
 }

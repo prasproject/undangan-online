@@ -1,0 +1,15 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+api/config.php
+foto-asli/
+backups/
+*.log
+.DS_Store
+_uji*
+data-undangan-PRIBADI*.json
+docker-compose.yaml
+Dockerfile
+.dockerignore

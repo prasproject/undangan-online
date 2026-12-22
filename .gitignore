@@ -9,3 +9,10 @@ foto-asli/
 data-undangan-PRIBADI*.json
 migrasi/*-pribadi*.json
 !migrasi/tamu-pribadi.json
+
+# token & rahasia lain untuk seeder: JANGAN di-commit
+migrasi/rahasia.json
+
+# docker
+.env
+backups/

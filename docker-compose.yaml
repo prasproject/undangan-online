@@ -1,0 +1,57 @@
+# Undangan Tata & Amos — jalankan: docker compose up -d --build
+# Update kode: git pull && docker compose up -d --build   (data di volume tidak tersentuh)
+name: mostattached
+
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-undangan}
+      MARIADB_USER: ${DB_USER:-undangan}
+      MARIADB_PASSWORD: ${DB_PASS:?isi DB_PASS di .env}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASS:?isi DB_ROOT_PASS di .env}
+      TZ: Asia/Jakarta
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./docker/mariadb.cnf:/etc/mysql/conf.d/zz-hemat.cnf:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    mem_limit: 384m
+    # sengaja TANPA ports: database tidak dibuka ke host/internet
+
+  app:
+    build: .
+    image: mostattached-app:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-undangan}
+      DB_USER: ${DB_USER:-undangan}
+      DB_PASS: ${DB_PASS}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?isi ADMIN_PASSWORD di .env}
+      URL_UNDANGAN: ${URL_UNDANGAN:-}
+      TZ: Asia/Jakarta
+    volumes:
+      - uploads_data:/var/www/html/uploads
+    ports:
+      - "127.0.0.1:${APP_PORT:-8095}:80"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/api/konten.php"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    mem_limit: 256m
+
+volumes:
+  db_data:
+  uploads_data:

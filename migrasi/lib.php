@@ -55,7 +55,7 @@ function mg_seed(string $file = MG_SEED, bool $timpa = false): array
         if ($s->fetchColumn() && !$timpa) continue;
         konten_set($k, $v); $n++;
     }
-    $log[] = "isi undangan: $n bagian diisi" . ($timpa ? ' (menimpa)' : '');
+    if (isset($d['pengaturan'])) $log[] = "isi undangan: $n bagian diisi" . ($timpa ? ' (menimpa)' : '');
     // galeri — hanya foto yang filenya ada di uploads/ dan belum terdaftar
     $n = 0; $hilang = 0;
     $cek = db()->prepare('SELECT id FROM galeri WHERE file = ?');
@@ -69,7 +69,13 @@ function mg_seed(string $file = MG_SEED, bool $timpa = false): array
         if ($id === false) { $ins->execute([$f, ...$row]); $n++; }
         elseif ($timpa) $upd->execute([...$row, $id]);
     }
-    $log[] = "galeri: $n foto didaftarkan" . ($hilang ? ", $hilang dilewati (file tidak ada di uploads/)" : '');
+    if (isset($d['galeri'])) $log[] = "galeri: $n foto didaftarkan" . ($hilang ? ", $hilang dilewati (file tidak ada di uploads/)" : '');
+    // rahasia (mis. token Fonnte) — hanya dari migrasi/rahasia.json yang tidak ikut GitHub; tidak menimpa yang sudah diisi di admin kecuali --timpa
+    foreach ((array)($d['rahasia'] ?? []) as $k => $v) {
+        if (!in_array($k, RAHASIA_KEYS, true) || !is_string($v) || $v === '') continue;
+        if (rahasia_get($k) !== '' && !$timpa) { $log[] = "rahasia $k: sudah ada, dilewati"; continue; }
+        rahasia_set($k, $v); $log[] = "rahasia $k: diisi";
+    }
     // tamu (opsional, hanya bila ada di file) — duplikat nama+nomor dilewati
     if (!empty($d['tamu'])) {
         $n = 0;
@@ -131,6 +137,7 @@ function mg_thumb(): array
 
 /** Jalankan semua langkah. */
 /** Seeder tamu: berisi nomor WA, tidak ikut ke GitHub (lihat .gitignore). */
+const MG_RAHASIA = __DIR__ . '/rahasia.json';
 const MG_TAMU = __DIR__ . '/tamu-pribadi.json';
 
 function mg_jalan(bool $timpa = false, string $seed = MG_SEED): array
@@ -138,7 +145,7 @@ function mg_jalan(bool $timpa = false, string $seed = MG_SEED): array
     try { db()->query('SELECT 1'); }
     catch (Throwable $e) { throw new RuntimeException('Tidak bisa terhubung ke database — cek db_host/db_name/db_user/db_pass di api/config.php (' . $e->getMessage() . ')'); }
     $log = [];
-    foreach ([['Tabel', fn() => mg_tabel()], ['Kolom', fn() => mg_kolom()], ['Seed', fn() => mg_seed($seed, $timpa)], ['Seed tamu', fn() => is_file(MG_TAMU) ? mg_seed(MG_TAMU, false) : ['seed tamu: migrasi/tamu-pribadi.json tidak ada, dilewati']], ['Uploads', fn() => mg_scan_uploads()], ['Thumbnail', fn() => mg_thumb()]] as [$nama, $f]) {
+    foreach ([['Tabel', fn() => mg_tabel()], ['Kolom', fn() => mg_kolom()], ['Seed', fn() => mg_seed($seed, $timpa)], ['Seed rahasia', fn() => is_file(MG_RAHASIA) ? mg_seed(MG_RAHASIA, $timpa) : ['seed rahasia: migrasi/rahasia.json tidak ada, dilewati']], ['Seed tamu', fn() => is_file(MG_TAMU) ? mg_seed(MG_TAMU, false) : ['seed tamu: migrasi/tamu-pribadi.json tidak ada, dilewati']], ['Uploads', fn() => mg_scan_uploads()], ['Thumbnail', fn() => mg_thumb()]] as [$nama, $f]) {
         try { foreach ($f() as $l) $log[] = "✓ $l"; }
         catch (Throwable $e) { $log[] = "✗ $nama: " . $e->getMessage(); }
     }
