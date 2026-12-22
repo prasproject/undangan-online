@@ -6,9 +6,9 @@ FROM php:8.2-apache
 RUN apt-get update \
  && apt-get install -y --no-install-recommends libpng-dev libjpeg62-turbo-dev libwebp-dev libzip-dev \
  && docker-php-ext-configure gd --with-jpeg --with-webp \
- && docker-php-ext-install -j"$(nproc)" pdo_mysql gd exif zip \
+ && docker-php-ext-install -j"$(nproc)" pdo_mysql gd exif zip opcache \
  && rm -rf /var/lib/apt/lists/* \
- && a2enmod rewrite headers remoteip
+ && a2enmod rewrite headers remoteip expires deflate
 
 COPY docker/php.ini /usr/local/etc/php/conf.d/zz-undangan.ini
 COPY docker/apache.conf /etc/apache2/conf-enabled/zz-undangan.conf
