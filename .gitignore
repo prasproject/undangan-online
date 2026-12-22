@@ -8,7 +8,6 @@ foto-asli/
 # hasil ekspor berisi data pribadi tamu/ucapan
 data-undangan-PRIBADI*.json
 migrasi/*-pribadi*.json
-!migrasi/tamu-pribadi.json
 
 # token & rahasia lain untuk seeder: JANGAN di-commit
 migrasi/rahasia.json
@@ -16,3 +15,4 @@ migrasi/rahasia.json
 # docker
 .env
 backups/
+migrasi/tamu-pribadi.json

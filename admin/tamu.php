@@ -17,7 +17,7 @@ function base_url(): string
 }
 function link_tamu(array $t): string { return base_url() . (($t['kode'] ?? '') !== '' ? '?u=' . $t['kode'] : '') . '#' . rawurlencode(str_replace(' ', '_', $t['nama'])); }
 function pesan_tamu(array $t, string $tpl): string { return strtr($tpl, ['{nama}' => $t['nama'], '{link}' => link_tamu($t)]); }
-function nama_clean(string $s): string { return s1(preg_replace('/[#<>"]/u', '', $s), 40); }
+function nama_clean(string $s): string { return s1(preg_replace('/[#<>"]/u', '', $s), 120); }
 
 /** Tambah kolom status kirim pada database lama (sebelum fitur Fonnte). */
 function migrasi_tamu(): void
@@ -221,7 +221,7 @@ page_start('Daftar Tamu', 'tamu.php');
   <h2>Ubah tamu</h2>
   <form method="post" class="fields">
     <input type="hidden" name="act" value="save"><input type="hidden" name="id" value="<?= (int)$edit['id'] ?>"><?= csrf_field() ?>
-    <label>Nama<input name="nama" maxlength="40" required value="<?= h($edit['nama']) ?>"></label>
+    <label>Nama<input name="nama" maxlength="120" required value="<?= h($edit['nama']) ?>"></label>
     <label>Nomor WhatsApp<input name="wa" value="<?= h($edit['wa']) ?>" inputmode="tel" placeholder="0812…"></label>
     <label>Grup<input name="grup" maxlength="40" value="<?= h($edit['grup']) ?>" list="grups"></label>
     <div class="actions"><button class="primary">Simpan</button><a class="btn" href="<?= h($back) ?>">Batal</a></div>

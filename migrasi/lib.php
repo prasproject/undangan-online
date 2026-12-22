@@ -6,6 +6,7 @@
  */
 declare(strict_types=1);
 require_once __DIR__ . '/../api/db.php';
+require_once __DIR__ . '/../api/fonnte.php';
 
 const MG_SEED = __DIR__ . '/seed.json';
 
@@ -36,6 +37,8 @@ function mg_kolom(): array
     }
     $idx = array_column(db()->query('SHOW INDEX FROM tamu')->fetchAll(), 'Key_name');
     if (!in_array('uk_kode', $idx, true)) { db()->exec('ALTER TABLE tamu ADD UNIQUE KEY uk_kode (kode)'); $log[] = 'indeks tamu.kode ditambahkan'; }
+    $len = (int)db()->query("SELECT CHARACTER_MAXIMUM_LENGTH FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'tamu' AND COLUMN_NAME = 'nama'")->fetchColumn();
+    if ($len && $len < 120) { db()->exec('ALTER TABLE tamu MODIFY nama VARCHAR(120) NOT NULL'); $log[] = 'kolom tamu.nama diperlebar ke 120 huruf'; }
     isi_kode_tamu();
     return $log ?: ['struktur kolom sudah terbaru'];
 }
@@ -82,7 +85,7 @@ function mg_seed(string $file = MG_SEED, bool $timpa = false): array
         $cek = db()->prepare('SELECT 1 FROM tamu WHERE nama = ? AND wa = ?');
         $ins = db()->prepare('INSERT INTO tamu (nama, wa, grup, dikirim, kirim_via, kirim_info, kirim_at, kode) VALUES (?,?,?,?,?,?,?,?)');
         foreach ($d['tamu'] as $t) {
-            $nama = s1($t['nama'] ?? '', 40); $wa = preg_replace('/\D/', '', (string)($t['wa'] ?? ''));
+            $nama = s1(preg_replace('/[#<>"]/u', '', (string)($t['nama'] ?? '')), 120); $wa = wa_no((string)($t['wa'] ?? ''));
             if ($nama === '') continue;
             $cek->execute([$nama, $wa]); if ($cek->fetchColumn()) continue;
             $kode = preg_match('/^[a-z0-9]{6,12}$/', (string)($t['kode'] ?? '')) ? $t['kode'] : null;

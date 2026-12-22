@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS galeri (
 -- Daftar tamu untuk membuat link undangan bernama
 CREATE TABLE IF NOT EXISTS tamu (
   id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  nama        VARCHAR(40)  NOT NULL,
+  nama        VARCHAR(120)  NOT NULL,
   wa          VARCHAR(20)  NOT NULL DEFAULT '',
   grup        VARCHAR(40)  NOT NULL DEFAULT '',
   dikirim     TINYINT(1)   NOT NULL DEFAULT 0,

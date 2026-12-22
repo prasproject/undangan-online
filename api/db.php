@@ -189,6 +189,8 @@ function migrasi_db(): void
     $kol = fn(string $t) => array_column(db()->query("SHOW COLUMNS FROM $t")->fetchAll(), 'Field');
     if (!in_array('kode', $kol('tamu'), true)) db()->exec("ALTER TABLE tamu ADD COLUMN kode VARCHAR(12) NULL, ADD UNIQUE KEY uk_kode (kode)");
     if (!in_array('sampul', $kol('galeri'), true)) db()->exec("ALTER TABLE galeri ADD COLUMN sampul TINYINT(1) NOT NULL DEFAULT 0");
+    $len = (int)db()->query("SELECT CHARACTER_MAXIMUM_LENGTH FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'tamu' AND COLUMN_NAME = 'nama'")->fetchColumn();
+    if ($len && $len < 120) db()->exec('ALTER TABLE tamu MODIFY nama VARCHAR(120) NOT NULL'); // nama pasangan + gelar bisa panjang
     isi_kode_tamu();
 }
 /** Beri kode acak (8 huruf/angka) untuk tamu yang belum punya: dipakai di link ?u=kode */
