@@ -35,8 +35,9 @@ function tandai(int $id, bool $ok, string $via, string $info): void
 
 $act = $_POST['act'] ?? $_GET['act'] ?? '';
 $g = trim((string)($_GET['g'] ?? ''));
-$f = (string)($_GET['f'] ?? '');               // filter status: '', belum, kirim, gagal
-$qs = http_build_query(array_filter(['g' => $g, 'f' => $f]));
+$f = (string)($_GET['f'] ?? '');
+$cari = mb_substr(trim((string)($_GET['cari'] ?? '')), 0, 60);   // pencarian nama / nomor WA / grup               // filter status: '', belum, kirim, gagal
+$qs = http_build_query(array_filter(['g' => $g, 'f' => $f, 'cari' => $cari]));
 $back = 'tamu.php' . ($qs ? '?' . $qs : '');
 $fonnteOn = fonnte_token() !== '';
 /** Status device Fonnte, disimpan di sesi 2 menit supaya halaman tidak lambat. */
@@ -149,6 +150,13 @@ try {
     if ($f === 'belum') $where[] = "dikirim = 0 AND kirim_info = ''";
     if ($f === 'kirim') $where[] = 'dikirim = 1';
     if ($f === 'gagal') $where[] = "dikirim = 0 AND kirim_info <> ''";
+    if ($cari !== '') {
+        $like = '%' . addcslashes($cari, '%_\\') . '%';
+        $dig = preg_replace('/\D/', '', $cari);
+        if (str_starts_with($dig, '0')) $dig = '62' . substr($dig, 1);   // 0812… juga cocok dengan 62812…
+        $where[] = '(nama LIKE ? OR grup LIKE ?' . (strlen($dig) >= 3 ? ' OR wa LIKE ?' : '') . ')';
+        array_push($args, $like, $like); if (strlen($dig) >= 3) $args[] = '%' . $dig . '%';
+    }
     if ($act === 'pending' && isset($_GET['ids'])) { // tamu yang dicentang (boleh yang sudah terkirim: kirim ulang)
         $ids = array_slice(array_values(array_unique(array_filter(array_map('intval', explode(',', (string)$_GET['ids']))))), 0, 5000);
         $data = [];
@@ -300,17 +308,24 @@ page_start('Daftar Tamu', 'tamu.php');
   <?php if (!$fonnteOn): ?><p class="note">Pengiriman otomatis nonaktif: isi token Fonnte di bagian <a href="#wa">WhatsApp (Fonnte)</a> di bawah. Tombol WA manual tetap bisa dipakai.</p><?php endif; ?>
   <?php if ($lokal): ?><p class="note warn">Link undangan masih memakai alamat komputer ini (<?= h(base_url()) ?>) dan tidak bisa dibuka tamu. Isi <code>url_undangan</code> di <code>api/config.php</code> sebelum mengirim.</p><?php endif; ?>
 
+  <form class="cari" method="get" role="search">
+    <?php if ($g !== ''): ?><input type="hidden" name="g" value="<?= h($g) ?>"><?php endif; ?>
+    <?php if ($f !== ''): ?><input type="hidden" name="f" value="<?= h($f) ?>"><?php endif; ?>
+    <input type="search" name="cari" value="<?= h($cari) ?>" placeholder="Cari nama, nomor WA, atau grup…" aria-label="Cari tamu" maxlength="60">
+    <button class="primary sm">Cari</button>
+    <?php if ($cari !== ''): ?><a class="btn sm" href="?<?= h(http_build_query(array_filter(['g' => $g, 'f' => $f]))) ?>">Hapus pencarian</a><span class="muted small"><?= $nRows ?> tamu cocok dengan “<?= h($cari) ?>”</span><?php endif; ?>
+  </form>
   <div class="filters">
     <?php $fl = ['' => 'Semua', 'belum' => 'Belum', 'kirim' => 'Terkirim', 'gagal' => 'Gagal'];
-    foreach ($fl as $k => $lab): ?><a class="seg <?= $f === $k ? 'on' : '' ?>" href="?<?= h(http_build_query(array_filter(['g' => $g, 'f' => $k]))) ?>"><?= $lab ?></a><?php endforeach; ?>
+    foreach ($fl as $k => $lab): ?><a class="seg <?= $f === $k ? 'on' : '' ?>" href="?<?= h(http_build_query(array_filter(['g' => $g, 'f' => $k, 'cari' => $cari]))) ?>"><?= $lab ?></a><?php endforeach; ?>
     <?php if ($grups): ?><span class="sep"></span>
-      <a class="seg <?= $g === '' ? 'on' : '' ?>" href="?<?= h(http_build_query(array_filter(['f' => $f]))) ?>">Semua grup</a>
-      <?php foreach ($grups as $r): ?><a class="seg <?= $g === $r['grup'] ? 'on' : '' ?>" href="?<?= h(http_build_query(array_filter(['g' => $r['grup'], 'f' => $f]))) ?>"><?= h($r['grup']) ?> <span class="muted"><?= (int)$r['n'] ?></span></a><?php endforeach; ?>
+      <a class="seg <?= $g === '' ? 'on' : '' ?>" href="?<?= h(http_build_query(array_filter(['f' => $f, 'cari' => $cari]))) ?>">Semua grup</a>
+      <?php foreach ($grups as $r): ?><a class="seg <?= $g === $r['grup'] ? 'on' : '' ?>" href="?<?= h(http_build_query(array_filter(['g' => $r['grup'], 'f' => $f, 'cari' => $cari]))) ?>"><?= h($r['grup']) ?> <span class="muted"><?= (int)$r['n'] ?></span></a><?php endforeach; ?>
     <?php endif; ?>
   </div>
 
   <?php if (!$rows): ?>
-    <div class="empty"><b><?= $sum['total'] ? 'Tidak ada tamu di filter ini.' : 'Belum ada tamu.' ?></b><span><?= $sum['total'] ? 'Ganti filter di atas.' : 'Impor file CSV/XLSX atau tambahkan manual di atas.' ?></span></div>
+    <div class="empty"><b><?= $cari !== '' ? 'Tidak ada tamu yang cocok dengan “' . h($cari) . '”.' : ($sum['total'] ? 'Tidak ada tamu di filter ini.' : 'Belum ada tamu.') ?></b><span><?= $sum['total'] ? 'Ganti filter di atas.' : 'Impor file CSV/XLSX atau tambahkan manual di atas.' ?></span></div>
   <?php else: ?>
   <?php if ($fonnteOn): ?>
   <div class="pilih-bar" id="pilihBar" hidden>
@@ -345,7 +360,7 @@ page_start('Daftar Tamu', 'tamu.php');
             <button type="button" data-copy="<?= h($link) ?>">Salin link undangan</button>
             <button type="button" data-copy="<?= h(pesan_tamu($t, $tpl)) ?>">Salin pesan</button>
             <form method="post"><input type="hidden" name="act" value="sent"><input type="hidden" name="id" value="<?= (int)$t['id'] ?>"><?= csrf_field() ?><button><?= $t['dikirim'] ? 'Tandai belum dikirim' : 'Tandai sudah dikirim' ?></button></form>
-            <a href="?<?= h(http_build_query(array_filter(['g' => $g, 'f' => $f, 'edit' => $t['id']]))) ?>#form">Ubah data</a>
+            <a href="?<?= h(http_build_query(array_filter(['g' => $g, 'f' => $f, 'cari' => $cari, 'edit' => $t['id']]))) ?>#form">Ubah data</a>
             <form method="post" data-confirm="Hapus <?= h($t['nama']) ?> dari daftar tamu?"><input type="hidden" name="act" value="delete"><input type="hidden" name="id" value="<?= (int)$t['id'] ?>"><?= csrf_field() ?><button class="danger-t">Hapus</button></form>
           </div></details>
         </td>
@@ -353,7 +368,7 @@ page_start('Daftar Tamu', 'tamu.php');
     <?php endforeach; ?>
     </tbody>
   </table></div>
-  <?php $q = fn(array $x) => '?' . h(http_build_query(array_filter(['g' => $g, 'f' => $f, 'n' => $per === 25 ? null : $per] + $x))); ?>
+  <?php $q = fn(array $x) => '?' . h(http_build_query(array_filter(['g' => $g, 'f' => $f, 'cari' => $cari, 'n' => $per === 25 ? null : $per] + $x))); ?>
   <div class="pager" role="navigation" aria-label="Halaman daftar tamu">
     <span class="muted">Menampilkan <?= ($hal - 1) * $per + 1 ?>–<?= min($nRows, $hal * $per) ?> dari <?= $nRows ?> tamu</span>
     <?php if ($pages > 1): ?><span class="pg">
@@ -363,7 +378,7 @@ page_start('Daftar Tamu', 'tamu.php');
       <?php elseif (abs($i - $hal) === 3): ?><span class="muted">…</span><?php endif; endfor; ?>
       <?php if ($hal < $pages): ?><a class="btn sm" href="<?= $q(['p' => $hal + 1]) ?>">Berikutnya ›</a><?php endif; ?>
     </span><?php endif; ?>
-    <span class="pg"><?php foreach ([25, 50, 100] as $n): ?><a class="seg <?= $per === $n ? 'on' : '' ?>" href="?<?= h(http_build_query(array_filter(['g' => $g, 'f' => $f, 'n' => $n === 25 ? null : $n]))) ?>"><?= $n ?>/hal</a><?php endforeach; ?></span>
+    <span class="pg"><?php foreach ([25, 50, 100] as $n): ?><a class="seg <?= $per === $n ? 'on' : '' ?>" href="?<?= h(http_build_query(array_filter(['g' => $g, 'f' => $f, 'cari' => $cari, 'n' => $n === 25 ? null : $n]))) ?>"><?= $n ?>/hal</a><?php endforeach; ?></span>
   </div>
   <form method="post" class="foot" data-confirm="Hapus <?= $g !== '' ? 'semua tamu di grup ' . h($g) : 'SEMUA tamu' ?>? Tidak bisa dibatalkan.">
     <input type="hidden" name="act" value="delete_all"><?= csrf_field() ?><button class="danger-t sm">Hapus <?= $g !== '' ? 'semua di grup ini' : 'semua tamu' ?></button>
