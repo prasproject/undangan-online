@@ -5,6 +5,7 @@
 !.env.example
 api/config.php
 foto-asli/
+uploads/
 backups/
 *.log
 .DS_Store

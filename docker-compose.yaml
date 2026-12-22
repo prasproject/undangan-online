@@ -41,7 +41,9 @@ services:
       URL_UNDANGAN: ${URL_UNDANGAN:-}
       TZ: Asia/Jakarta
     volumes:
-      - uploads_data:/var/www/html/uploads
+      # foto & video unggahan disimpan di folder host /opt/mostattached/uploads (di luar image):
+      # aman walau image/container dihapus, dan mudah di-backup
+      - ./uploads:/var/www/html/uploads
     ports:
       - "127.0.0.1:${APP_PORT:-8095}:80"
     healthcheck:
@@ -54,4 +56,3 @@ services:
 
 volumes:
   db_data:
-  uploads_data:
