@@ -576,8 +576,10 @@ fetch("api/konten.php",{cache:"no-cache"}).then(r=>r.json()).then(j=>{if(!j||!j.
 /* Nama tamu dari link: .../artifact/xxx#Budi_Santoso */
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 /* nama tamu: dari database (?u=kode) atau dari #Nama_Tamu */
-const setGuest=n=>{n=String(n||"").trim().slice(0,40);if(!n)return;document.getElementById("guest").textContent=n;const g2=document.getElementById("guest2");if(g2)g2.textContent=n};
+const setGuest=n=>{n=String(n||"").replace(/[\u0000-\u001f<>]/g,"").replace(/\s+/g," ").trim().slice(0,120);if(!n)return;document.getElementById("guest").textContent=n;const g2=document.getElementById("guest2");if(g2)g2.textContent=n};
 try{const g=decodeURIComponent(location.hash.slice(1)).replace(/[_-]+/g," ").trim();if(g)setGuest(g)}catch(e){}
+// tamu di luar sistem: ?tamu=Nama (juga ?to= / ?kepada=), mis. mostattached.my.id/?tamu=Deny Prasetyo
+try{const q=new URLSearchParams(location.search),t=q.get("tamu")||q.get("to")||q.get("kepada");if(t)setGuest(t)}catch(e){}
 try{const u=new URLSearchParams(location.search).get("u");if(u&&/^[a-z0-9]{6,12}$/.test(u))fetch("api/tamu.php?u="+u).then(r=>r.json()).then(j=>{if(j&&j.ok)setGuest(j.nama)}).catch(()=>{})}catch(e){}
 
 /* ================= PETA ILUSTRASI v2 — disusun dari aset Canva (dunia 1600x2600, utara di atas) ================= */
